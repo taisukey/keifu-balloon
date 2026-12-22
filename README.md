@@ -1,23 +1,70 @@
 # keifu-balloon
 
-Speech-bubble expression layer for conversation transcripts, part of the keifu family.
+A prototype expression layer that plays a meeting transcript back as speech
+bubbles — the keifu family's playback seat.
 
-## Prototype
+It takes the shape that [keifu-mcp](https://github.com/taisukey/keifu-mcp)'s
+`from_transcript` produces — a meeting as the root, utterances as nodes,
+speakers as groups, and the gaps kept as data — and shows the utterances
+one by one as balloons. Long silences are not skipped: they stand on stage
+as gap markers. Utterances without a speaker stay visible, marked as
+unknown.
 
-`index.html` is a private, single-file prototype (zero dependencies): it reads a meeting
-transcript in the same shape as keifu-mcp's `from_transcript` output and plays the
-utterances back as animated speech bubbles. Long silences are shown as gap markers
-instead of being skipped, and unattributed utterances stay visible as unknown.
+## Status
 
-Bubble styles can be switched live during playback. The styles are built only from
-generic balloon parts (speech, thought, shout, whisper, narration, electronic) and do
-not imitate any specific work.
+- Prototype (experimental); the shape may change
+- Every sample in this repository is a fictional meeting
+- One file, `index.html`, zero dependencies — open it in a browser
 
-Open `index.html` in a browser to try it. The sample meeting in the file is fictional.
+## Try it
 
-## Audio pipe prototype
+Open `index.html` and press play.
 
-`whisper-proto/` is an end-to-end prototype of the audio path: a short synthesized
-meeting recording is transcribed locally, converted into the transcript shape above,
-and played back in a copy of the bubble page. Speaker attribution in the sample is a
-stand-in for a diarization step.
+- Two datasets, switchable: a short meeting and a long meeting
+- Six balloon styles, switchable during playback: speech, thought, shout,
+  whisper, narration, electronic
+- The styles are assembled only from generic balloon parts (a rounded body
+  with a tail, a cloud with dots, a burst, a dashed outline, a small square
+  box, a clipped-corner polygon). They do not imitate any specific work.
+- Display time follows character count (0.4s + 0.018s per character, floor
+  0.5s, ceiling 3.0s) — not real-time proportion
+- The stage keeps the latest 8 utterances at full strength; older ones
+  fade but stay
+- Under `prefers-reduced-motion`, nothing auto-plays
+
+The long meeting is a fictional project meeting: 40 utterances, 4 speakers,
+20 minutes 54 seconds of recorded time, with silences of 40 seconds,
+3 minutes and 12 minutes, and a rapid exchange at one-second intervals.
+Playback takes about 49 seconds.
+
+## From audio (whisper-proto/)
+
+`whisper-proto/` runs the whole pipe once: a short fictional meeting is
+synthesized as speech, transcribed locally with faster-whisper (small),
+converted with `from_transcript`, and played back as balloons.
+
+- Character agreement with the script: 0.932. The script's 6-second silence
+  survived conversion as a 6.01-second gap.
+- An honest limit: Whisper does not diarize. The speaker names in the
+  sample are stand-ins, attached by matching word-level timestamps against
+  the generation script. Real meetings need a separate diarization step.
+- The detailed record (in Japanese) is in `whisper-proto/README.md`.
+
+## The family
+
+- [keifu](https://github.com/taisukey/keifu) — the grammar and the 2D renderer (reading)
+- [keifu-3d](https://github.com/taisukey/keifu-3d) — the 3D renderer (viewing)
+- [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal renderer (checking)
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — the agent surface (asking)
+- keifu-balloon — the expression layer (playing back) *(this repo)*
+- [keifu-quicklook](https://github.com/taisukey/keifu-quicklook) — the Quick Look surface in Finder (glancing)
+- [ohgi](https://github.com/taisukey/ohgi) — fan-shaped hierarchy diagrams
+- [holon](https://github.com/taisukey/holon) — nested zoom for hierarchies
+- [chatmap](https://github.com/taisukey/chatmap) — a skill that maps chat threads
+- The grammar itself: [keifu grammar 1](https://taisukey.github.io/keifu/grammar.md) — the spec in words, with the JSON Schema and the conformance guide.
+
+One grammar, several readers. This one plays the meeting back.
+
+## License
+
+MIT
