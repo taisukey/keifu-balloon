@@ -26,11 +26,11 @@ unknown.
 
 - Prototype (experimental); the shape may change
 - Every sample in this repository is a fictional meeting
-- One file, `index.html`, zero dependencies — open it in a browser
+- One file, `index.html`, zero dependencies — live demo on GitHub Pages (below), or open the file in a browser
 
 ## Try it
 
-Open `index.html` and press play.
+**Live demo: https://taisukey.github.io/keifu-balloon/** — open the page and press play. (To run it locally, open `index.html` in a browser instead.)
 
 - Two datasets, switchable: a short meeting and a long meeting
 - Six balloon styles, switchable during playback: speech, thought, shout,
@@ -54,6 +54,7 @@ Playback takes about 49 seconds.
 `whisper-proto/` runs the whole pipe once: a short fictional meeting is
 synthesized as speech, transcribed locally with faster-whisper (small),
 converted with `from_transcript`, and played back as balloons.
+The playback page from that run is also live: https://taisukey.github.io/keifu-balloon/whisper-proto/balloon.html
 
 - Character agreement with the script: 0.932. The script's 6-second silence
   survived conversion as a 6.01-second gap.
