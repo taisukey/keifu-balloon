@@ -14,3 +14,10 @@ generic balloon parts (speech, thought, shout, whisper, narration, electronic) a
 not imitate any specific work.
 
 Open `index.html` in a browser to try it. The sample meeting in the file is fictional.
+
+## Audio pipe prototype
+
+`whisper-proto/` is an end-to-end prototype of the audio path: a short synthesized
+meeting recording is transcribed locally, converted into the transcript shape above,
+and played back in a copy of the bubble page. Speaker attribution in the sample is a
+stand-in for a diarization step.
