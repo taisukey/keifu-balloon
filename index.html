@@ -68,17 +68,13 @@
   .stage[data-style="thought"] .row.right .bubble::after{left:auto;right:22px}
   .stage[data-style="thought"] .row{margin-bottom:26px}
   .stage[data-style="thought"] .bubble.unknown::before,.stage[data-style="thought"] .bubble.unknown::after{display:none}
-  /* shout: 破裂形（ギザギザ）。形は ::before の層に分け、字はその上に置く
-     （clip-path を字の箱へ直接かけると字まで切れるため）。輪郭は drop-shadow で出す */
-  .stage[data-style="shout"] .bubble{border:none;background:transparent!important;padding:28px 56px 30px;
-    --bubbg:#fff;isolation:isolate}
-  .stage[data-style="shout"] .row.right .bubble{--bubbg:var(--ink);color:var(--paper)}
-  .stage[data-style="shout"] .bubble::before{content:"";position:absolute;inset:0;z-index:-1;
-    background:var(--bubbg);
-    clip-path:polygon(50% 5%,57% 11%,66% 6%,71% 14%,81% 10%,84% 20%,92% 18%,91% 30%,96% 39%,91% 49%,95% 60%,88% 67%,90% 79%,80% 80%,78% 89%,68% 84%,59% 93%,50% 87%,41% 93%,32% 84%,22% 89%,20% 80%,10% 79%,12% 67%,5% 60%,9% 49%,4% 39%,9% 30%,8% 18%,16% 20%,20% 10%,29% 14%,34% 6%,43% 11%);
-    filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(1.4px 1.4px 0 var(--ink)) drop-shadow(-1.4px 1.4px 0 var(--ink)) drop-shadow(1.4px -1.4px 0 var(--ink)) drop-shadow(-1.4px -1.4px 0 var(--ink))}
-  .stage[data-style="shout"] .bubble.unknown{clip-path:none;border-radius:6px;filter:none}
-  .stage[data-style="shout"] .bubble.unknown::before{display:none}
+  /* shout: 破裂形（ギザギザ）。形は SVG の polygon（実ストローク）で字の下に敷く。
+     輪郭は本物の線なので左右どちらの地でも切れずに残る。
+     谷の食い込みは viewBox 240x140 で最大でも縦約11%・横約7%に抑え、
+     余白（縦36px・横50px）がそれを上回る＝字は常に安全域の中に収まる */
+  .stage[data-style="shout"] .bubble{border:none;background:transparent!important;
+    padding:36px 50px 38px;max-width:88%;isolation:isolate}
+  .stage[data-style="shout"] .row.right .bubble{color:var(--paper)}
   /* whisper: 破線＋小さめ＋静かな色 */
   .stage[data-style="whisper"] .bubble{border:1.5px dashed var(--muted);border-radius:14px;
     color:var(--muted);font-size:13px;background:#fff}
@@ -89,17 +85,20 @@
     outline:1px solid var(--ink);outline-offset:3px}
   .stage[data-style="narration"] .row.right .bubble{background:#fff;color:var(--ink)}
   .stage[data-style="narration"] .row.right .bubble .who{color:var(--muted)}
-  /* electronic: 角を落とした多角形＋等幅文字。形は ::before の層に分け、輪郭は drop-shadow で出す */
+  /* electronic: 角を落とした多角形＋等幅文字。形は shout と同じく SVG（実ストローク） */
   .stage[data-style="electronic"] .bubble{border:none;background:transparent!important;
     font-family:ui-monospace,Menlo,monospace;
-    font-size:13.5px;letter-spacing:.02em;padding:13px 18px 14px;
-    --bubbg:#fff;isolation:isolate}
-  .stage[data-style="electronic"] .row.right .bubble{--bubbg:var(--ink);color:var(--paper)}
-  .stage[data-style="electronic"] .bubble::before{content:"";position:absolute;inset:0;z-index:-1;
-    background:var(--bubbg);
-    clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
-    filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(1.4px 1.4px 0 var(--ink)) drop-shadow(-1.4px 1.4px 0 var(--ink)) drop-shadow(1.4px -1.4px 0 var(--ink)) drop-shadow(-1.4px -1.4px 0 var(--ink))}
-  .stage[data-style="electronic"] .bubble.unknown::before{display:none}
+    font-size:13.5px;letter-spacing:.02em;padding:14px 20px 15px;isolation:isolate}
+  .stage[data-style="electronic"] .row.right .bubble{color:var(--paper)}
+  /* SVG 吹き出し形（shout／electronic 共通の下地）。普段は隠し、該当スタイルでだけ出す */
+  .bubsvg{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:-1;overflow:visible}
+  .bubsvg .shape{fill:#fff;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+  .row.right .bubsvg .shape{fill:var(--ink)}
+  .stage[data-style="shout"] .bubsvg{display:block}
+  .stage[data-style="shout"] .bubsvg .shape-elec{display:none}
+  .stage[data-style="electronic"] .bubsvg{display:block}
+  .stage[data-style="electronic"] .bubsvg .shape-burst{display:none}
+  .bubble.unknown .bubsvg{display:none!important}
 
   @media (prefers-reduced-motion: reduce){
     .row{transition:none}
@@ -212,11 +211,18 @@ function sideOf(c){
   var idx = speakers.indexOf(c.speaker);
   return idx % 2 === 1 ? "right" : "left";
 }
+/* shout（破裂形）／electronic（角落とし）の下地 SVG。viewBox 240x140、実ストローク。
+   破裂形の谷は浅く（縦≤約11%・横≤約7%）保ち、CSS の余白が必ず上回る設計 */
+var BUBSVG = '<svg class="bubsvg" viewBox="0 0 240 140" preserveAspectRatio="none" aria-hidden="true">'
+  + '<polygon class="shape shape-burst" vector-effect="non-scaling-stroke" points="120,3 146,15 172,5 196,16 219,10 228,30 238,44 230,66 237,86 226,104 232,122 210,128 198,137 172,130 150,138 124,131 98,138 74,130 50,137 34,126 14,130 16,108 3,96 13,74 2,54 12,34 6,18 28,20 38,6 66,13 88,3 104,13"/>'
+  + '<polygon class="shape shape-elec" vector-effect="non-scaling-stroke" points="18,1 239,1 239,122 222,139 1,139 1,18"/>'
+  + '</svg>';
 function addBubble(c){
   var row = document.createElement("div");
   row.className = "row " + sideOf(c);
   var b = document.createElement("div");
   b.className = "bubble" + (c.speaker ? "" : " unknown");
+  b.insertAdjacentHTML("afterbegin", BUBSVG);
   var who = document.createElement("span");
   who.className = "who";
   who.textContent = c.speaker ? c.speaker : "[不明]";
