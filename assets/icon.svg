@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="keifu-balloon icon">
+  <rect width="64" height="64" fill="#f7f7f8"/>
+  <polygon points="26,42 36,42 24,55" fill="#ffffff" stroke="#151516" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="9" y="13" width="46" height="30" rx="11" fill="#ffffff" stroke="#151516" stroke-width="3.5"/>
+  <circle cx="23" cy="28" r="3.4" fill="#151516"/>
+  <circle cx="32" cy="28" r="3.4" fill="#e8a100"/>
+  <circle cx="41" cy="28" r="3.4" fill="#151516"/>
+</svg>

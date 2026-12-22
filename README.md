@@ -1,5 +1,17 @@
 # keifu-balloon
 
+<p align="center"><img src="assets/icon.png" alt="keifu-balloon icon" width="88"></p>
+
+<p align="center">
+  <a href="https://github.com/taisukey/keifu-balloon/blob/main/LICENSE"><img src="https://img.shields.io/github/license/taisukey/keifu-balloon" alt="License: MIT"></a>
+  <a href="https://github.com/taisukey/keifu-balloon/actions/workflows/codeql.yml"><img src="https://github.com/taisukey/keifu-balloon/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
+  <a href="https://deepwiki.com/taisukey/keifu-balloon"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.ja.md">日本語</a>
+</p>
+
 A prototype expression layer that plays a meeting transcript back as speech
 bubbles — the keifu family's playback seat.
 
