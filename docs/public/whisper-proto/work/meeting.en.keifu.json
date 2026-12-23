@@ -1,0 +1,274 @@
+{
+  "ok": true,
+  "data": {
+    "grammar": 1,
+    "nodes": [
+      {
+        "id": "meeting",
+        "label": "Sample meeting from audio",
+        "kind": "meeting"
+      },
+      {
+        "id": "u1",
+        "label": "Harper",
+        "kind": "utterance",
+        "group": "Harper",
+        "day": 0,
+        "meta": {
+          "start": "00:00:00.000",
+          "end": "00:00:03.740",
+          "quote": "Good morning, let us begin by going over the shipping schedule for next week."
+        }
+      },
+      {
+        "id": "u2",
+        "label": "Novak",
+        "kind": "utterance",
+        "group": "Novak",
+        "day": 1,
+        "meta": {
+          "start": "00:00:04.730",
+          "end": "00:00:05.370",
+          "quote": "Good morning.",
+          "gap_before": 0.99
+        }
+      },
+      {
+        "id": "u3",
+        "label": "Reyes",
+        "kind": "utterance",
+        "group": "Reyes",
+        "day": 2,
+        "meta": {
+          "start": "00:00:06.340",
+          "end": "00:00:07.300",
+          "quote": "Ready when you are.",
+          "gap_before": 0.97
+        }
+      },
+      {
+        "id": "u4",
+        "label": "Harper",
+        "kind": "utterance",
+        "group": "Harper",
+        "day": 3,
+        "meta": {
+          "start": "00:00:08.140",
+          "end": "00:00:11.420",
+          "quote": "First, Novak, could you bring us up to date on the inventory?",
+          "gap_before": 0.84
+        }
+      },
+      {
+        "id": "u5",
+        "label": "Novak",
+        "kind": "utterance",
+        "group": "Novak",
+        "day": 4,
+        "meta": {
+          "start": "00:00:12.630",
+          "end": "00:00:31.770",
+          "quote": "Of course, we had 320 pistons in stock at the end of last week, and this week we shipped 180 of them, so 140 are left. The crankshafts are due in next Monday, and the quantity is 200, I am told. If the delivery slips, we will have to move the assembly line schedule back by a day.",
+          "gap_before": 1.21
+        }
+      },
+      {
+        "id": "u6",
+        "label": "Reyes",
+        "kind": "utterance",
+        "group": "Reyes",
+        "day": 5,
+        "meta": {
+          "start": "00:00:32.660",
+          "end": "00:00:33.140",
+          "quote": "Understood.",
+          "gap_before": 0.89
+        }
+      },
+      {
+        "id": "u7",
+        "label": "Harper",
+        "kind": "utterance",
+        "group": "Harper",
+        "day": 6,
+        "meta": {
+          "start": "00:00:34.370",
+          "end": "00:00:36.430",
+          "quote": "Thank you. Next, the inspection.",
+          "gap_before": 1.23
+        }
+      },
+      {
+        "id": "u8",
+        "label": "Reyes",
+        "kind": "utterance",
+        "group": "Reyes",
+        "day": 7,
+        "meta": {
+          "start": "00:00:42.790",
+          "end": "00:00:46.170",
+          "quote": "On the inspection, the client contact person wrote to us on Friday.",
+          "gap_before": 6.36
+        }
+      },
+      {
+        "id": "u9",
+        "label": "Harper",
+        "kind": "utterance",
+        "group": "Harper",
+        "day": 8,
+        "meta": {
+          "start": "00:00:47.320",
+          "end": "00:00:48.260",
+          "quote": "Was there any problem?",
+          "gap_before": 1.15
+        }
+      },
+      {
+        "id": "u10",
+        "label": "Reyes",
+        "kind": "utterance",
+        "group": "Reyes",
+        "day": 9,
+        "meta": {
+          "start": "00:00:49.310",
+          "end": "00:00:52.750",
+          "quote": "No, they only asked us to change the format of the document slightly.",
+          "gap_before": 1.05
+        }
+      },
+      {
+        "id": "u11",
+        "label": "Novak",
+        "kind": "utterance",
+        "group": "Novak",
+        "day": 10,
+        "meta": {
+          "start": "00:00:53.810",
+          "end": "00:00:56.250",
+          "quote": "Got it, I will fix the form on my side.",
+          "gap_before": 1.06
+        }
+      },
+      {
+        "id": "u12",
+        "label": "Harper",
+        "kind": "utterance",
+        "group": "Harper",
+        "day": 11,
+        "meta": {
+          "start": "00:00:57.280",
+          "end": "00:01:01.020",
+          "quote": "That is everything for today. Let us meet again on Wednesday at 10 in the morning.",
+          "gap_before": 1.03
+        }
+      },
+      {
+        "id": "u13",
+        "label": "Novak",
+        "kind": "utterance",
+        "group": "Novak",
+        "day": 12,
+        "meta": {
+          "start": "00:01:02.040",
+          "end": "00:01:03.680",
+          "quote": "Sounds good. Thank you.",
+          "gap_before": 1.02
+        }
+      },
+      {
+        "id": "u14",
+        "label": "Reyes",
+        "kind": "utterance",
+        "group": "Reyes",
+        "day": 13,
+        "meta": {
+          "start": "00:01:04.540",
+          "end": "00:01:05.740",
+          "quote": "Thanks, everyone.",
+          "gap_before": 0.86
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "meeting",
+        "to": "u1",
+        "type": "next"
+      },
+      {
+        "from": "u1",
+        "to": "u2",
+        "type": "next"
+      },
+      {
+        "from": "u2",
+        "to": "u3",
+        "type": "next"
+      },
+      {
+        "from": "u3",
+        "to": "u4",
+        "type": "next"
+      },
+      {
+        "from": "u4",
+        "to": "u5",
+        "type": "next"
+      },
+      {
+        "from": "u5",
+        "to": "u6",
+        "type": "next"
+      },
+      {
+        "from": "u6",
+        "to": "u7",
+        "type": "next"
+      },
+      {
+        "from": "u7",
+        "to": "u8",
+        "type": "next",
+        "label": "+6.4s"
+      },
+      {
+        "from": "u8",
+        "to": "u9",
+        "type": "next"
+      },
+      {
+        "from": "u9",
+        "to": "u10",
+        "type": "next"
+      },
+      {
+        "from": "u10",
+        "to": "u11",
+        "type": "next"
+      },
+      {
+        "from": "u11",
+        "to": "u12",
+        "type": "next"
+      },
+      {
+        "from": "u12",
+        "to": "u13",
+        "type": "next"
+      },
+      {
+        "from": "u13",
+        "to": "u14",
+        "type": "next"
+      }
+    ]
+  },
+  "format": "vtt",
+  "speakers": [
+    "Harper",
+    "Novak",
+    "Reyes"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,104 @@
+{
+  "overall_agreement": 0.779,
+  "turns": [
+    {
+      "index": 1,
+      "speaker": "Harper",
+      "agreement": 1.0,
+      "gt": "Good morning. Let us begin by going over the shipping schedule for next week.",
+      "asr": "Good morning, let us begin by going over the shipping schedule for next week."
+    },
+    {
+      "index": 2,
+      "speaker": "Novak",
+      "agreement": 1.0,
+      "gt": "Good morning.",
+      "asr": "Good morning."
+    },
+    {
+      "index": 3,
+      "speaker": "Reyes",
+      "agreement": 1.0,
+      "gt": "Ready when you are.",
+      "asr": "Ready when you are."
+    },
+    {
+      "index": 4,
+      "speaker": "Harper",
+      "agreement": 1.0,
+      "gt": "First, Novak, could you bring us up to date on the inventory?",
+      "asr": "First, Novak, could you bring us up to date on the inventory?"
+    },
+    {
+      "index": 5,
+      "speaker": "Novak",
+      "agreement": 0.587,
+      "gt": "Of course. We had three hundred and twenty pistons in stock at the end of last week, and this week we shipped one hundred and eighty of them, so one hundred and forty are left. The crankshafts are due in next Monday, and the quantity is two hundred, I am told. If the delivery slips, we will have to move the assembly line schedule back by a day.",
+      "asr": "Of course, we had 320 pistons in stock at the end of last week, and this week we shipped 180 of them, so 140 are left. The crankshafts are due in next Monday, and the quantity is 200, I am told. If the delivery slips, we will have to move the assembly line schedule back by a day."
+    },
+    {
+      "index": 6,
+      "speaker": "Reyes",
+      "agreement": 1.0,
+      "gt": "Understood.",
+      "asr": "Understood."
+    },
+    {
+      "index": 7,
+      "speaker": "Harper",
+      "agreement": 1.0,
+      "gt": "Thank you. Next, the inspection.",
+      "asr": "Thank you. Next, the inspection."
+    },
+    {
+      "index": 8,
+      "speaker": "Reyes",
+      "agreement": 1.0,
+      "gt": "On the inspection, the client contact person wrote to us on Friday.",
+      "asr": "On the inspection, the client contact person wrote to us on Friday."
+    },
+    {
+      "index": 9,
+      "speaker": "Harper",
+      "agreement": 1.0,
+      "gt": "Was there any problem?",
+      "asr": "Was there any problem?"
+    },
+    {
+      "index": 10,
+      "speaker": "Reyes",
+      "agreement": 0.991,
+      "gt": "No, they only asked us to change the format of the documents slightly.",
+      "asr": "No, they only asked us to change the format of the document slightly."
+    },
+    {
+      "index": 11,
+      "speaker": "Novak",
+      "agreement": 1.0,
+      "gt": "Got it. I will fix the form on my side.",
+      "asr": "Got it, I will fix the form on my side."
+    },
+    {
+      "index": 12,
+      "speaker": "Harper",
+      "agreement": 0.962,
+      "gt": "That is everything for today. Let us meet again on Wednesday at ten in the morning.",
+      "asr": "That is everything for today. Let us meet again on Wednesday at 10 in the morning."
+    },
+    {
+      "index": 13,
+      "speaker": "Novak",
+      "agreement": 1.0,
+      "gt": "Sounds good. Thank you.",
+      "asr": "Sounds good. Thank you."
+    },
+    {
+      "index": 14,
+      "speaker": "Reyes",
+      "agreement": 1.0,
+      "gt": "Thanks, everyone.",
+      "asr": "Thanks, everyone."
+    }
+  ],
+  "orphan_segments": []
+}

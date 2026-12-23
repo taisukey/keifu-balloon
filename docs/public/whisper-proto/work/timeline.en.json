@@ -1,0 +1,206 @@
+[
+  {
+    "type": "turn",
+    "index": 1,
+    "speaker": "Harper",
+    "text": "Good morning. Let us begin by going over the shipping schedule for next week.",
+    "start": 0.0,
+    "end": 4.092,
+    "dur": 4.092
+  },
+  {
+    "type": "silence",
+    "start": 4.092,
+    "end": 4.892,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 2,
+    "speaker": "Novak",
+    "text": "Good morning.",
+    "start": 4.892,
+    "end": 5.72,
+    "dur": 0.828
+  },
+  {
+    "type": "silence",
+    "start": 5.72,
+    "end": 6.52,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 3,
+    "speaker": "Reyes",
+    "text": "Ready when you are.",
+    "start": 6.52,
+    "end": 7.528,
+    "dur": 1.008
+  },
+  {
+    "type": "silence",
+    "start": 7.528,
+    "end": 8.328,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 4,
+    "speaker": "Harper",
+    "text": "First, Novak, could you bring us up to date on the inventory?",
+    "start": 8.328,
+    "end": 11.895,
+    "dur": 3.567
+  },
+  {
+    "type": "silence",
+    "start": 11.895,
+    "end": 12.695,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 5,
+    "speaker": "Novak",
+    "text": "Of course. We had three hundred and twenty pistons in stock at the end of last week, and this week we shipped one hundred and eighty of them, so one hundred and forty are left. The crankshafts are due in next Monday, and the quantity is two hundred, I am told. If the delivery slips, we will have to move the assembly line schedule back by a day.",
+    "start": 12.695,
+    "end": 32.046,
+    "dur": 19.351
+  },
+  {
+    "type": "silence",
+    "start": 32.046,
+    "end": 32.846,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 6,
+    "speaker": "Reyes",
+    "text": "Understood.",
+    "start": 32.846,
+    "end": 33.587,
+    "dur": 0.741
+  },
+  {
+    "type": "silence",
+    "start": 33.587,
+    "end": 34.387,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 7,
+    "speaker": "Harper",
+    "text": "Thank you. Next, the inspection.",
+    "start": 34.387,
+    "end": 36.852,
+    "dur": 2.465
+  },
+  {
+    "type": "silence",
+    "start": 36.852,
+    "end": 42.852,
+    "gap_sec": 6.0
+  },
+  {
+    "type": "turn",
+    "index": 8,
+    "speaker": "Reyes",
+    "text": "On the inspection, the client contact person wrote to us on Friday.",
+    "start": 42.852,
+    "end": 46.574,
+    "dur": 3.722
+  },
+  {
+    "type": "silence",
+    "start": 46.574,
+    "end": 47.374,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 9,
+    "speaker": "Harper",
+    "text": "Was there any problem?",
+    "start": 47.374,
+    "end": 48.655,
+    "dur": 1.281
+  },
+  {
+    "type": "silence",
+    "start": 48.655,
+    "end": 49.455,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 10,
+    "speaker": "Reyes",
+    "text": "No, they only asked us to change the format of the documents slightly.",
+    "start": 49.455,
+    "end": 53.168,
+    "dur": 3.713
+  },
+  {
+    "type": "silence",
+    "start": 53.168,
+    "end": 53.968,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 11,
+    "speaker": "Novak",
+    "text": "Got it. I will fix the form on my side.",
+    "start": 53.968,
+    "end": 56.622,
+    "dur": 2.655
+  },
+  {
+    "type": "silence",
+    "start": 56.622,
+    "end": 57.422,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 12,
+    "speaker": "Harper",
+    "text": "That is everything for today. Let us meet again on Wednesday at ten in the morning.",
+    "start": 57.422,
+    "end": 61.404,
+    "dur": 3.982
+  },
+  {
+    "type": "silence",
+    "start": 61.404,
+    "end": 62.204,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 13,
+    "speaker": "Novak",
+    "text": "Sounds good. Thank you.",
+    "start": 62.204,
+    "end": 63.949,
+    "dur": 1.744
+  },
+  {
+    "type": "silence",
+    "start": 63.949,
+    "end": 64.749,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 14,
+    "speaker": "Reyes",
+    "text": "Thanks, everyone.",
+    "start": 64.749,
+    "end": 66.219,
+    "dur": 1.47
+  }
+]
