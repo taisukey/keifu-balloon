@@ -22,6 +22,10 @@ one by one as balloons. Long silences are not skipped: they stand on stage
 as gap markers. Utterances without a speaker stay visible, marked as
 unknown.
 
+<p align="center"><img src="assets/balloon-playback.gif" alt="A meeting transcript playing back as speech balloons, one utterance at a time, with a five-minute silence standing as a gap marker" width="800"></p>
+
+<p align="center"><i>The short sample meeting, playing back. Try it live: <a href="https://taisukey.github.io/keifu-balloon/">taisukey.github.io/keifu-balloon</a></i></p>
+
 ## Status
 
 - Prototype (experimental); the shape may change

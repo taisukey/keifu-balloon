@@ -20,6 +20,10 @@ keifu 一家の「流す」係にあたります。
 発話を吹き出しとして順に表示します。長い沈黙は飛ばさず、間の印として立てます。
 話者の分からない発話は、[不明] のまま残します。
 
+<p align="center"><img src="assets/balloon-playback.gif" alt="会議の文字起こしが吹き出しとして1つずつ流れ、5分の沈黙が間の印として立つ様子" width="800"></p>
+
+<p align="center"><i>見本の短い会議の再生です。ライブデモ: <a href="https://taisukey.github.io/keifu-balloon/">taisukey.github.io/keifu-balloon</a></i></p>
+
 ## 状態
 
 - 試作（experimental）です。仕様は今後変わります
