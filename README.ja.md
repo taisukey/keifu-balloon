@@ -30,6 +30,15 @@ keifu 一家の「流す」係にあたります。
 
 **ライブデモ： https://taisukey.github.io/keifu-balloon/** を開き、再生ボタンを押してください。（手元で動かす場合は `index.html` をブラウザで開きます）
 
+同じ再生の仕組みで、見本とプレイグラウンドもあります：
+
+- 見本：[朝のスタンドアップ](https://taisukey.github.io/keifu-balloon/sample-standup.html)・
+  [家族のビデオ通話](https://taisukey.github.io/keifu-balloon/sample-family.html)——
+  架空の小さな文字起こし（毎朝の定例／週末の約束を決めるビデオ通話）。日英両方あります
+- [プレイグラウンド](https://taisukey.github.io/keifu-balloon/playground.html)——
+  見本を選ぶか、自分の WebVTT を貼ると、その場で吹き出し再生します。
+  貼った文はブラウザの中だけで読み、どこにも送りません
+
 - データは2種類（短い会議／長い会議）を切り替えられます
 - 吹き出しのスタイルは6種類、再生の途中でも切り替えられます：
   発話、思考、叫び、ささやき、ナレーション、電波

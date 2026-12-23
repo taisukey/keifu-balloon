@@ -32,6 +32,16 @@ unknown.
 
 **Live demo: https://taisukey.github.io/keifu-balloon/** — open the page and press play. (To run it locally, open `index.html` in a browser instead.)
 
+More pages on the same player:
+
+- Samples: [the morning standup](https://taisukey.github.io/keifu-balloon/sample-standup.en.html) ·
+  [a family video call](https://taisukey.github.io/keifu-balloon/sample-family.en.html) —
+  small fictional transcripts (a daily meeting; a weekend visit settled by video call),
+  each in English and Japanese
+- [Playground](https://taisukey.github.io/keifu-balloon/playground.en.html) —
+  pick a bundled transcript, or paste your own WebVTT and watch it play back.
+  Pasted text is read inside your browser only; nothing is uploaded
+
 - Two datasets, switchable: a short meeting and a long meeting
 - Six balloon styles, switchable during playback: speech, thought, shout,
   whisper, narration, electronic
