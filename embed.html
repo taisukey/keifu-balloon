@@ -139,11 +139,58 @@
     <button data-data-btn="whisper" aria-pressed="false">音声起こし</button>
   </div>
 
+  <div class="styles" id="langBar" role="group" aria-label="言語切替">
+    <span class="lab" id="langLab">言語：</span>
+    <button data-lang-btn="ja" aria-pressed="true">JA</button>
+    <button data-lang-btn="en" aria-pressed="false">EN</button>
+  </div>
+
   <p class="note" id="dataNote"></p>
 </div>
 
 <script>
 "use strict";
+/* ============ 言語（?lang=ja|en、既定 ja） ============
+   切り替えるのは枠の言葉だけ。発話の本文はデータであり、訳さない。 */
+var LANG = (new URLSearchParams(location.search).get("lang") === "en") ? "en" : "ja";
+var STRINGS = {
+  ja: {
+    title: "keifu-balloon embed — 吹き出し再生（埋め込み版）",
+    play: "▶ 再生", stop: "❚❚ 止める", again: "↺ もう一度", reset: "最初から",
+    styleLab: "スタイル：", styleAria: "吹き出しスタイル",
+    dataLab: "データ：", dataAria: "データ切替",
+    langLab: "言語：", langAria: "言語切替",
+    styleNames: { speech:"発話", thought:"思考", shout:"叫び", whisper:"ささやき", narration:"ナレーション", electronic:"電波" },
+    datasets: {
+      short:   { label:"短い会議", note:"短い会議（架空）：3人、6発話、5分の間1つ、発言者不明1行。" },
+      long:    { label:"長い会議", note:"長い会議（架空）：4人、40発話。間は40秒／3分／12分の3つ、発言者不明2行。" },
+      whisper: { label:"音声起こし", note:"音声起こし（架空の台本を合成音声で読み、起こし直したもの）：3人、14発話、本物の6秒の沈黙あり。話者名は台本との時刻照合で付けた代替です。" }
+    },
+    unknown: "[不明]",
+    gapLead: "間に ",
+    customNote: function(n){ return "カスタムデータ（URL ハッシュから読み込み）： " + n + "発話。"; },
+    badNote: "渡されたデータ（#data=）を読み取れなかったため、見本データを表示しています。"
+  },
+  en: {
+    title: "keifu-balloon embed — speech-balloon playback (embed edition)",
+    play: "▶ Play", stop: "❚❚ Stop", again: "↺ Play again", reset: "Restart",
+    styleLab: "Style:", styleAria: "Balloon style",
+    dataLab: "Data:", dataAria: "Dataset",
+    langLab: "Language:", langAria: "Language",
+    styleNames: { speech:"Speech", thought:"Thought", shout:"Shout", whisper:"Whisper", narration:"Narration", electronic:"Electronic" },
+    datasets: {
+      short:   { label:"Short meeting", note:"Short meeting (fictional): 3 speakers, 6 utterances, one 5-minute gap, one unattributed line." },
+      long:    { label:"Long meeting", note:"Long meeting (fictional): 4 speakers, 40 utterances. Gaps of 40 seconds, 3 minutes and 12 minutes; two unattributed lines." },
+      whisper: { label:"From audio", note:"From audio (a fictional script read aloud by synthesized voices, then transcribed back): 3 speakers, 14 utterances, including a real 6 seconds of silence. Speaker names are a stand-in, attached afterwards by matching the script's timings." }
+    },
+    unknown: "[unknown]",
+    gapLead: "",
+    customNote: function(n){ return "Custom data (loaded from the URL hash): " + n + " utterances."; },
+    badNote: "The data passed in (#data=) could not be read, so a sample dataset is shown instead."
+  }
+};
+function T(){ return STRINGS[LANG]; }
+
 /* ============ 短い会議：見本 VTT（keifu-mcp examples/sample-meeting.vtt と同じ架空データ） ============ */
 var VTT = [
 "WEBVTT","",
@@ -235,12 +282,9 @@ function buildLong(){
 var WHISPER_CUES = [{"start": 0.0, "end": 4.84, "speaker": "田中", "text": "おはようございます では来週の出荷スケジュールの確認を始めます"}, {"start": 5.0, "end": 6.92, "speaker": "鈴木", "text": "おはようございます"}, {"start": 8.96, "end": 9.38, "speaker": "佐藤", "text": "お願いします"}, {"start": 9.54, "end": 13.52, "speaker": "田中", "text": "まず鈴木さんから財庫の状況を教えてください"}, {"start": 14.44, "end": 38.98, "speaker": "鈴木", "text": "はいビストンの財庫は先週の時点で320個ありましたが今週の出荷で180個を使いましたので残りは140個ですクランクシャフトは来週の月曜日に入荷予定で数量は200本と聞いていますもし入荷が遅れる場合は組立ラインの日程をついたちずらす必要があります"}, {"start": 40.05, "end": 40.87, "speaker": "佐藤", "text": "了解です"}, {"start": 42.02, "end": 45.08, "speaker": "田中", "text": "ありがとうございます 次に検査の件です"}, {"start": 51.09, "end": 56.33, "speaker": "佐藤", "text": "検査については先鋒の担当者から金曜日に連絡がありました"}, {"start": 56.96, "end": 59.1, "speaker": "田中", "text": "何か問題がありましたか"}, {"start": 59.22, "end": 63.72, "speaker": "佐藤", "text": "いえ処理の形式を少し変えてほしいという依頼でした"}, {"start": 64.72, "end": 68.54, "speaker": "鈴木", "text": "承知しました様式は私の方で直しておきます"}, {"start": 69.46, "end": 75.36, "speaker": "田中", "text": "では今日の確認は以上です 次回は水曜日の午前10時に集まりましょう"}, {"start": 75.58, "end": 78.1, "speaker": "鈴木", "text": "はいよろしくお願いします"}, {"start": 78.95, "end": 80.37, "speaker": "佐藤", "text": "お疲れさまでした"}];
 
 var DATASETS = {
-  short: { label:"短い会議", cues: parseVTT(VTT),
-           note:"短い会議（架空）：3人、6発話、5分の間1つ、発言者不明1行。" },
-  long:  { label:"長い会議", cues: buildLong(),
-           note:"長い会議（架空）：4人、40発話。間は40秒／3分／12分の3つ、発言者不明2行。" },
-  whisper: { label:"音声起こし", cues: WHISPER_CUES,
-           note:"音声起こし（架空の台本を合成音声で読み、起こし直したもの）：3人、14発話、本物の6秒の沈黙あり。話者名は台本との時刻照合で付けた代替です。" }
+  short:   { cues: parseVTT(VTT) },
+  long:    { cues: buildLong() },
+  whisper: { cues: WHISPER_CUES }
 };
 
 /* ============ カスタムデータ（#data=<base64url JSON>） ============
@@ -264,7 +308,7 @@ function cuesFromCustom(obj){
   if (Array.isArray(obj)){
     cues = obj.map(function(u){
       return { start: parseTime(u.start), end: parseTime(u.end),
-               speaker: (u.speaker && u.speaker !== "[不明]") ? u.speaker : null,
+               speaker: (u.speaker && u.speaker !== "[不明]" && u.speaker !== "[unknown]") ? u.speaker : null,
                text: String(u.text == null ? "" : u.text) };
     });
   } else {
@@ -273,7 +317,7 @@ function cuesFromCustom(obj){
     cues = data.nodes.filter(function(n){ return n.kind === "utterance"; }).map(function(n){
       var meta = n.meta || {};
       var sp = n.group || null;
-      if (sp === "[不明]") sp = null;
+      if (sp === "[不明]" || sp === "[unknown]") sp = null;
       return { start: parseTime(meta.start), end: parseTime(meta.end),
                speaker: sp, text: String(meta.quote == null ? "" : meta.quote) };
     });
@@ -320,15 +364,37 @@ var trackEl = document.getElementById("track");
 var dataNoteEl = document.getElementById("dataNote");
 
 var cur = null; /* {key, cues, steps, total, speakers, totalPlay} */
+var noteState = { kind:"dataset", key:"short" };
+function renderNote(){
+  var t = T();
+  if (noteState.kind === "custom"){
+    dataNoteEl.textContent = t.customNote(noteState.n);
+    dataNoteEl.classList.remove("warn");
+  } else if (noteState.kind === "bad"){
+    dataNoteEl.textContent = t.badNote;
+    dataNoteEl.classList.add("warn");
+  } else {
+    dataNoteEl.textContent = t.datasets[noteState.key].note;
+    dataNoteEl.classList.remove("warn");
+  }
+}
 function fmt(s){ var m=Math.floor(s/60), ss=Math.floor(s%60); return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss; }
 function gapLabel(gapSec){
+  if (LANG === "en"){
+    if (gapSec >= 60){
+      var m = Math.floor(gapSec/60), s = Math.round(gapSec % 60);
+      return s ? (m + " min " + s + " sec of silence") : (m + " min of silence");
+    }
+    var n = Math.round(gapSec);
+    return n + (n === 1 ? " second of silence" : " seconds of silence");
+  }
   if (gapSec >= 60){
-    var m = Math.floor(gapSec/60), s = Math.round(gapSec % 60);
-    return m + "分" + (s ? s + "秒" : "") + "の沈黙";
+    var mj = Math.floor(gapSec/60), sj = Math.round(gapSec % 60);
+    return mj + "分" + (sj ? sj + "秒" : "") + "の沈黙";
   }
   return Math.round(gapSec) + "秒の沈黙";
 }
-function loadCues(key, cues, note){
+function loadCues(key, cues){
   var speakers = [];
   cues.forEach(function(c){ if (c.speaker && speakers.indexOf(c.speaker)<0) speakers.push(c.speaker); });
   var steps = buildSteps(cues);
@@ -347,14 +413,16 @@ function loadCues(key, cues, note){
       trackEl.insertBefore(seg, fillEl);
     }
   });
-  dataNoteEl.textContent = note;
-  dataNoteEl.classList.remove("warn");
+  renderNote();
   document.querySelectorAll("[data-data-btn]").forEach(function(b){
     b.setAttribute("aria-pressed", b.getAttribute("data-data-btn")===key ? "true" : "false");
   });
   reset();
 }
-function loadData(key){ var d = DATASETS[key]; loadCues(key, d.cues, d.note); }
+function loadData(key){
+  noteState = { kind:"dataset", key:key };
+  loadCues(key, DATASETS[key].cues);
+}
 
 function sideOf(c){
   if (!c.speaker) return "center";
@@ -407,7 +475,7 @@ function addBubble(c){
   b.insertAdjacentHTML("afterbegin", BUBSVG);
   var who = document.createElement("span");
   who.className = "who";
-  who.textContent = c.speaker ? c.speaker : "[不明]";
+  who.textContent = c.speaker ? c.speaker : T().unknown;
   b.appendChild(who);
   b.appendChild(document.createTextNode(c.text));
   row.appendChild(b);
@@ -420,7 +488,7 @@ function addBubble(c){
 function addGapMark(gapSec){
   var el = document.createElement("div");
   el.className = "gapmark";
-  el.innerHTML = "間に <b>" + gapLabel(gapSec) + "</b>";
+  el.innerHTML = T().gapLead + "<b>" + gapLabel(gapSec) + "</b>";
   stage.appendChild(el);
   ageOld();
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("show"); }); });
@@ -449,7 +517,7 @@ document.getElementById("dataBar").addEventListener("click", function(e){
 
 var timer = null, stepIdx = 0, playing = false;
 var playBtn = document.getElementById("playBtn");
-function setBtn(){ playBtn.textContent = playing ? "❚❚ 止める" : (stepIdx>=cur.steps.length ? "↺ もう一度" : "▶ 再生"); }
+function setBtn(){ var t = T(); playBtn.textContent = playing ? t.stop : (stepIdx>=cur.steps.length ? t.again : t.play); }
 function advance(){
   if (stepIdx >= cur.steps.length){ playing=false; setBtn(); return; }
   var s = cur.steps[stepIdx++];
@@ -477,19 +545,66 @@ function reset(){
 playBtn.addEventListener("click", play);
 document.getElementById("resetBtn").addEventListener("click", reset);
 
-/* ============ 起動：?data= / ?style= と #data= を読む ============ */
+/* ============ 言語の適用と切替（URL の ?lang= を書き換えて、その場で切り替える） ============ */
+function applyLang(){
+  var t = T();
+  document.documentElement.lang = LANG;
+  document.title = t.title;
+  document.getElementById("resetBtn").textContent = t.reset;
+  document.querySelector("#styleBar .lab").textContent = t.styleLab;
+  document.getElementById("styleBar").setAttribute("aria-label", t.styleAria);
+  document.querySelectorAll("[data-style-btn]").forEach(function(b){
+    b.textContent = t.styleNames[b.getAttribute("data-style-btn")];
+  });
+  document.querySelector("#dataBar .lab").textContent = t.dataLab;
+  document.getElementById("dataBar").setAttribute("aria-label", t.dataAria);
+  document.querySelectorAll("[data-data-btn]").forEach(function(b){
+    var k = b.getAttribute("data-data-btn");
+    if (t.datasets[k]) b.textContent = t.datasets[k].label;
+  });
+  document.getElementById("langLab").textContent = t.langLab;
+  document.getElementById("langBar").setAttribute("aria-label", t.langAria);
+  document.querySelectorAll("[data-lang-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-lang-btn")===LANG ? "true" : "false");
+  });
+  renderNote();
+  if (cur) setBtn();
+}
+function setLang(l){
+  if (l !== "ja" && l !== "en") return;
+  LANG = l;
+  var u = new URL(location.href);
+  u.searchParams.set("lang", l);
+  history.replaceState(null, "", u.toString());
+  var savedNote = noteState;
+  applyLang();
+  if (cur){
+    if (cur.key === "custom") loadCues("custom", cur.cues);
+    else loadData(cur.key);
+    noteState = savedNote;
+    renderNote();
+  }
+}
+document.getElementById("langBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-lang-btn]");
+  if (b && b.getAttribute("data-lang-btn") !== LANG) setLang(b.getAttribute("data-lang-btn"));
+});
+
+/* ============ 起動：?data= / ?style= / ?lang= と #data= を読む ============ */
 (function boot(){
   var q = new URLSearchParams(location.search);
+  applyLang();
   var hd = readHashData();
   if (hd.kind === "ok"){
-    loadCues("custom", hd.cues, "カスタムデータ（URL ハッシュから読み込み）： " + hd.cues.length + "発話。");
+    noteState = { kind:"custom", n: hd.cues.length };
+    loadCues("custom", hd.cues);
   } else {
     var key = q.get("data");
     if (!DATASETS[key]) key = "short";
     loadData(key);
     if (hd.kind === "bad"){
-      dataNoteEl.textContent = "渡されたデータ（#data=）を読み取れなかったため、見本データを表示しています。";
-      dataNoteEl.classList.add("warn");
+      noteState = { kind:"bad" };
+      renderNote();
     }
   }
   var st = q.get("style");

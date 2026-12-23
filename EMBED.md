@@ -24,6 +24,7 @@
 ## URL の付け方
 
 - `?data=short|long|whisper` — 見本データを選ぶ（短い会議／長い会議／音声起こし）
+- `?lang=ja|en` — 枠の言葉を日本語／英語に切り替える（既定は日本語。画面の言語ボタンでも切り替え可。発話の本文はデータなので訳しません）
 - `?style=speech|thought|shout|whisper|narration|electronic` — 最初の吹き出しスタイル
 - `#data=<base64url JSON>` — 自分の変換済みデータを渡す（下記）。読み取れない時は見本データに戻り、その旨を小さく注記します
 
