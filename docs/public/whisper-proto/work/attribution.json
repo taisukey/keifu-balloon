@@ -1,0 +1,191 @@
+{
+  "cues": [
+    {
+      "start": 0.0,
+      "end": 4.84,
+      "speaker": "田中",
+      "text": "おはようございます では来週の出荷スケジュールの確認を始めます",
+      "turn_index": 1
+    },
+    {
+      "start": 5.0,
+      "end": 6.92,
+      "speaker": "鈴木",
+      "text": "おはようございます",
+      "turn_index": 2
+    },
+    {
+      "start": 8.96,
+      "end": 9.38,
+      "speaker": "佐藤",
+      "text": "お願いします",
+      "turn_index": 3
+    },
+    {
+      "start": 9.54,
+      "end": 13.52,
+      "speaker": "田中",
+      "text": "まず鈴木さんから財庫の状況を教えてください",
+      "turn_index": 4
+    },
+    {
+      "start": 14.44,
+      "end": 38.98,
+      "speaker": "鈴木",
+      "text": "はいビストンの財庫は先週の時点で320個ありましたが今週の出荷で180個を使いましたので残りは140個ですクランクシャフトは来週の月曜日に入荷予定で数量は200本と聞いていますもし入荷が遅れる場合は組立ラインの日程をついたちずらす必要があります",
+      "turn_index": 5
+    },
+    {
+      "start": 40.05,
+      "end": 40.87,
+      "speaker": "佐藤",
+      "text": "了解です",
+      "turn_index": 6
+    },
+    {
+      "start": 42.02,
+      "end": 45.08,
+      "speaker": "田中",
+      "text": "ありがとうございます 次に検査の件です",
+      "turn_index": 7
+    },
+    {
+      "start": 51.09,
+      "end": 56.33,
+      "speaker": "佐藤",
+      "text": "検査については先鋒の担当者から金曜日に連絡がありました",
+      "turn_index": 8
+    },
+    {
+      "start": 56.96,
+      "end": 59.1,
+      "speaker": "田中",
+      "text": "何か問題がありましたか",
+      "turn_index": 9
+    },
+    {
+      "start": 59.22,
+      "end": 63.72,
+      "speaker": "佐藤",
+      "text": "いえ処理の形式を少し変えてほしいという依頼でした",
+      "turn_index": 10
+    },
+    {
+      "start": 64.72,
+      "end": 68.54,
+      "speaker": "鈴木",
+      "text": "承知しました様式は私の方で直しておきます",
+      "turn_index": 11
+    },
+    {
+      "start": 69.46,
+      "end": 75.36,
+      "speaker": "田中",
+      "text": "では今日の確認は以上です 次回は水曜日の午前10時に集まりましょう",
+      "turn_index": 12
+    },
+    {
+      "start": 75.58,
+      "end": 78.1,
+      "speaker": "鈴木",
+      "text": "はいよろしくお願いします",
+      "turn_index": 13
+    },
+    {
+      "start": 78.95,
+      "end": 80.37,
+      "speaker": "佐藤",
+      "text": "お疲れさまでした",
+      "turn_index": 14
+    }
+  ],
+  "report": {
+    "turns": [
+      {
+        "index": 1,
+        "speaker": "田中",
+        "status": "ok",
+        "words": 22
+      },
+      {
+        "index": 2,
+        "speaker": "鈴木",
+        "status": "ok",
+        "words": 4
+      },
+      {
+        "index": 3,
+        "speaker": "佐藤",
+        "status": "ok",
+        "words": 1
+      },
+      {
+        "index": 4,
+        "speaker": "田中",
+        "status": "ok",
+        "words": 15
+      },
+      {
+        "index": 5,
+        "speaker": "鈴木",
+        "status": "ok",
+        "words": 95
+      },
+      {
+        "index": 6,
+        "speaker": "佐藤",
+        "status": "ok",
+        "words": 3
+      },
+      {
+        "index": 7,
+        "speaker": "田中",
+        "status": "ok",
+        "words": 8
+      },
+      {
+        "index": 8,
+        "speaker": "佐藤",
+        "status": "ok",
+        "words": 22
+      },
+      {
+        "index": 9,
+        "speaker": "田中",
+        "status": "ok",
+        "words": 7
+      },
+      {
+        "index": 10,
+        "speaker": "佐藤",
+        "status": "ok",
+        "words": 18
+      },
+      {
+        "index": 11,
+        "speaker": "鈴木",
+        "status": "ok",
+        "words": 14
+      },
+      {
+        "index": 12,
+        "speaker": "田中",
+        "status": "ok",
+        "words": 23
+      },
+      {
+        "index": 13,
+        "speaker": "鈴木",
+        "status": "ok",
+        "words": 3
+      },
+      {
+        "index": 14,
+        "speaker": "佐藤",
+        "status": "ok",
+        "words": 6
+      }
+    ],
+    "orphans": []
+  }
+}

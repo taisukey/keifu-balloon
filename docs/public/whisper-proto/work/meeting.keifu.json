@@ -1,0 +1,275 @@
+{
+  "ok": true,
+  "data": {
+    "grammar": 1,
+    "nodes": [
+      {
+        "id": "meeting",
+        "label": "音声起こし見本会議",
+        "kind": "meeting"
+      },
+      {
+        "id": "u1",
+        "label": "田中",
+        "kind": "utterance",
+        "group": "田中",
+        "day": 0,
+        "meta": {
+          "start": "00:00:00.000",
+          "end": "00:00:04.840",
+          "quote": "おはようございます では来週の出荷スケジュールの確認を始めます"
+        }
+      },
+      {
+        "id": "u2",
+        "label": "鈴木",
+        "kind": "utterance",
+        "group": "鈴木",
+        "day": 1,
+        "meta": {
+          "start": "00:00:05.000",
+          "end": "00:00:06.920",
+          "quote": "おはようございます",
+          "gap_before": 0.16
+        }
+      },
+      {
+        "id": "u3",
+        "label": "佐藤",
+        "kind": "utterance",
+        "group": "佐藤",
+        "day": 2,
+        "meta": {
+          "start": "00:00:08.960",
+          "end": "00:00:09.380",
+          "quote": "お願いします",
+          "gap_before": 2.04
+        }
+      },
+      {
+        "id": "u4",
+        "label": "田中",
+        "kind": "utterance",
+        "group": "田中",
+        "day": 3,
+        "meta": {
+          "start": "00:00:09.540",
+          "end": "00:00:13.520",
+          "quote": "まず鈴木さんから財庫の状況を教えてください",
+          "gap_before": 0.16
+        }
+      },
+      {
+        "id": "u5",
+        "label": "鈴木",
+        "kind": "utterance",
+        "group": "鈴木",
+        "day": 4,
+        "meta": {
+          "start": "00:00:14.440",
+          "end": "00:00:38.980",
+          "quote": "はいビストンの財庫は先週の時点で320個ありましたが今週の出荷で180個を使いましたので残りは140個ですクランクシャフトは来週の月曜日に入荷予定で数量は200本と聞いていますもし入荷が遅れる場合は組立ラインの日程をついたちずらす必要があります",
+          "gap_before": 0.92
+        }
+      },
+      {
+        "id": "u6",
+        "label": "佐藤",
+        "kind": "utterance",
+        "group": "佐藤",
+        "day": 5,
+        "meta": {
+          "start": "00:00:40.050",
+          "end": "00:00:40.870",
+          "quote": "了解です",
+          "gap_before": 1.07
+        }
+      },
+      {
+        "id": "u7",
+        "label": "田中",
+        "kind": "utterance",
+        "group": "田中",
+        "day": 6,
+        "meta": {
+          "start": "00:00:42.020",
+          "end": "00:00:45.080",
+          "quote": "ありがとうございます 次に検査の件です",
+          "gap_before": 1.15
+        }
+      },
+      {
+        "id": "u8",
+        "label": "佐藤",
+        "kind": "utterance",
+        "group": "佐藤",
+        "day": 7,
+        "meta": {
+          "start": "00:00:51.090",
+          "end": "00:00:56.330",
+          "quote": "検査については先鋒の担当者から金曜日に連絡がありました",
+          "gap_before": 6.01
+        }
+      },
+      {
+        "id": "u9",
+        "label": "田中",
+        "kind": "utterance",
+        "group": "田中",
+        "day": 8,
+        "meta": {
+          "start": "00:00:56.960",
+          "end": "00:00:59.100",
+          "quote": "何か問題がありましたか",
+          "gap_before": 0.63
+        }
+      },
+      {
+        "id": "u10",
+        "label": "佐藤",
+        "kind": "utterance",
+        "group": "佐藤",
+        "day": 9,
+        "meta": {
+          "start": "00:00:59.220",
+          "end": "00:01:03.720",
+          "quote": "いえ処理の形式を少し変えてほしいという依頼でした",
+          "gap_before": 0.12
+        }
+      },
+      {
+        "id": "u11",
+        "label": "鈴木",
+        "kind": "utterance",
+        "group": "鈴木",
+        "day": 10,
+        "meta": {
+          "start": "00:01:04.720",
+          "end": "00:01:08.540",
+          "quote": "承知しました様式は私の方で直しておきます",
+          "gap_before": 1
+        }
+      },
+      {
+        "id": "u12",
+        "label": "田中",
+        "kind": "utterance",
+        "group": "田中",
+        "day": 11,
+        "meta": {
+          "start": "00:01:09.460",
+          "end": "00:01:15.360",
+          "quote": "では今日の確認は以上です 次回は水曜日の午前10時に集まりましょう",
+          "gap_before": 0.92
+        }
+      },
+      {
+        "id": "u13",
+        "label": "鈴木",
+        "kind": "utterance",
+        "group": "鈴木",
+        "day": 12,
+        "meta": {
+          "start": "00:01:15.580",
+          "end": "00:01:18.100",
+          "quote": "はいよろしくお願いします",
+          "gap_before": 0.22
+        }
+      },
+      {
+        "id": "u14",
+        "label": "佐藤",
+        "kind": "utterance",
+        "group": "佐藤",
+        "day": 13,
+        "meta": {
+          "start": "00:01:18.950",
+          "end": "00:01:20.370",
+          "quote": "お疲れさまでした",
+          "gap_before": 0.85
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "meeting",
+        "to": "u1",
+        "type": "next"
+      },
+      {
+        "from": "u1",
+        "to": "u2",
+        "type": "next"
+      },
+      {
+        "from": "u2",
+        "to": "u3",
+        "type": "next",
+        "label": "+2s"
+      },
+      {
+        "from": "u3",
+        "to": "u4",
+        "type": "next"
+      },
+      {
+        "from": "u4",
+        "to": "u5",
+        "type": "next"
+      },
+      {
+        "from": "u5",
+        "to": "u6",
+        "type": "next"
+      },
+      {
+        "from": "u6",
+        "to": "u7",
+        "type": "next"
+      },
+      {
+        "from": "u7",
+        "to": "u8",
+        "type": "next",
+        "label": "+6s"
+      },
+      {
+        "from": "u8",
+        "to": "u9",
+        "type": "next"
+      },
+      {
+        "from": "u9",
+        "to": "u10",
+        "type": "next"
+      },
+      {
+        "from": "u10",
+        "to": "u11",
+        "type": "next"
+      },
+      {
+        "from": "u11",
+        "to": "u12",
+        "type": "next"
+      },
+      {
+        "from": "u12",
+        "to": "u13",
+        "type": "next"
+      },
+      {
+        "from": "u13",
+        "to": "u14",
+        "type": "next"
+      }
+    ]
+  },
+  "format": "vtt",
+  "speakers": [
+    "田中",
+    "鈴木",
+    "佐藤"
+  ],
+  "warnings": []
+}

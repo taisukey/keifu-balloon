@@ -1,0 +1,206 @@
+[
+  {
+    "type": "turn",
+    "index": 1,
+    "speaker": "田中",
+    "text": "おはようございます。では、来週の出荷スケジュールの確認を始めます。",
+    "start": 0.0,
+    "end": 5.051,
+    "dur": 5.051
+  },
+  {
+    "type": "silence",
+    "start": 5.051,
+    "end": 5.851,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 2,
+    "speaker": "鈴木",
+    "text": "おはようございます。",
+    "start": 5.851,
+    "end": 7.267,
+    "dur": 1.416
+  },
+  {
+    "type": "silence",
+    "start": 7.267,
+    "end": 8.067,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 3,
+    "speaker": "佐藤",
+    "text": "お願いします。",
+    "start": 8.067,
+    "end": 9.089,
+    "dur": 1.022
+  },
+  {
+    "type": "silence",
+    "start": 9.089,
+    "end": 9.889,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 4,
+    "speaker": "田中",
+    "text": "まず、鈴木さんから在庫の状況を教えてください。",
+    "start": 9.889,
+    "end": 13.822,
+    "dur": 3.933
+  },
+  {
+    "type": "silence",
+    "start": 13.822,
+    "end": 14.622,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 5,
+    "speaker": "鈴木",
+    "text": "はい。ピストンの在庫は先週の時点で三百二十個ありましたが、今週の出荷で百八十個を使いましたので、残りは百四十個です。クランクシャフトは来週の月曜日に入荷予定で、数量は二百本と聞いています。もし入荷が遅れる場合は、組み立てラインの日程を一日ずらす必要があります。",
+    "start": 14.622,
+    "end": 39.34,
+    "dur": 24.718
+  },
+  {
+    "type": "silence",
+    "start": 39.34,
+    "end": 40.14,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 6,
+    "speaker": "佐藤",
+    "text": "了解です。",
+    "start": 40.14,
+    "end": 41.065,
+    "dur": 0.926
+  },
+  {
+    "type": "silence",
+    "start": 41.065,
+    "end": 41.865,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 7,
+    "speaker": "田中",
+    "text": "ありがとうございます。次に、検査の件です。",
+    "start": 41.865,
+    "end": 45.292,
+    "dur": 3.427
+  },
+  {
+    "type": "silence",
+    "start": 45.292,
+    "end": 51.292,
+    "gap_sec": 6.0
+  },
+  {
+    "type": "turn",
+    "index": 8,
+    "speaker": "佐藤",
+    "text": "検査については、先方の担当者から金曜日に連絡がありました。",
+    "start": 51.292,
+    "end": 56.491,
+    "dur": 5.199
+  },
+  {
+    "type": "silence",
+    "start": 56.491,
+    "end": 57.291,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 9,
+    "speaker": "田中",
+    "text": "何か問題がありましたか。",
+    "start": 57.291,
+    "end": 59.204,
+    "dur": 1.913
+  },
+  {
+    "type": "silence",
+    "start": 59.204,
+    "end": 60.004,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 10,
+    "speaker": "佐藤",
+    "text": "いえ、書類の形式を少し変えてほしいという依頼でした。",
+    "start": 60.004,
+    "end": 63.941,
+    "dur": 3.937
+  },
+  {
+    "type": "silence",
+    "start": 63.941,
+    "end": 64.741,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 11,
+    "speaker": "鈴木",
+    "text": "承知しました。様式は私の方で直しておきます。",
+    "start": 64.741,
+    "end": 68.933,
+    "dur": 4.193
+  },
+  {
+    "type": "silence",
+    "start": 68.933,
+    "end": 69.733,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 12,
+    "speaker": "田中",
+    "text": "では、今日の確認は以上です。次回は水曜日の午前十時に集まりましょう。",
+    "start": 69.733,
+    "end": 75.601,
+    "dur": 5.867
+  },
+  {
+    "type": "silence",
+    "start": 75.601,
+    "end": 76.401,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 13,
+    "speaker": "鈴木",
+    "text": "はい、よろしくお願いします。",
+    "start": 76.401,
+    "end": 78.525,
+    "dur": 2.125
+  },
+  {
+    "type": "silence",
+    "start": 78.525,
+    "end": 79.325,
+    "gap_sec": 0.8
+  },
+  {
+    "type": "turn",
+    "index": 14,
+    "speaker": "佐藤",
+    "text": "お疲れさまでした。",
+    "start": 79.325,
+    "end": 80.627,
+    "dur": 1.301
+  }
+]
