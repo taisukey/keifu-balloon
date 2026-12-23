@@ -15,7 +15,7 @@
   body{margin:0;background:var(--paper);color:var(--ink);
        font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;}
   .wrap{padding:10px}
-  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  .stage{background:var(--stage, var(--card));border:1px solid var(--line);border-radius:14px;
          padding:16px 12px;min-height:300px;max-height:68vh;overflow-y:auto}
   .note{font-size:11.5px;color:var(--muted);line-height:1.6;margin:8px 2px 0}
   .note.warn{color:var(--accent)}
@@ -28,18 +28,18 @@
   .row.right{justify-content:flex-end}
   .row.center{justify-content:center}
   .bubble{max-width:78%;padding:9px 13px 10px;position:relative;
-          background:var(--card);border:1.5px solid var(--ink);line-height:1.55;font-size:14.5px}
-  .row.right .bubble{background:var(--ink);color:var(--onink);border-color:var(--ink)}
-  .bubble .who{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;font-weight:600}
+          background:var(--fill-a, var(--card));border:var(--bwidth, 1.5px) var(--bstyle, solid) var(--ink);line-height:1.55;font-size:14.5px}
+  .row.right .bubble{background:var(--fill-b, var(--ink));color:var(--on-b, var(--onink));border-color:var(--ink)}
+  .bubble .who{display:block;font-size:11px;color:var(--chip, var(--muted));margin-bottom:2px;font-weight:600}
   .row.right .bubble .who{color:var(--muted)}
   /* [不明] はどのスタイルでも破線＋アクセント色で読める事を保つ */
-  .bubble.unknown{border:2px dashed var(--accent)!important;background:var(--card)!important;color:var(--ink)!important}
+  .bubble.unknown{border:2px dashed var(--accent)!important;background:var(--fill-a, var(--card))!important;color:var(--ink)!important}
   .bubble.unknown .who{color:var(--accent)!important}
   .gapmark{display:flex;align-items:center;gap:10px;margin:14px 6px;color:var(--muted);
            font-size:12.5px;opacity:0;transition:opacity .4s ease}
   .gapmark.show{opacity:1}
   .gapmark::before,.gapmark::after{content:"";flex:1;border-top:1.5px dashed var(--muted)}
-  .gapmark b{color:var(--accent);font-weight:700}
+  .gapmark b{color:var(--gap, var(--accent));font-weight:700}
   .bar{display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
   button{font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;
          border:1.5px solid var(--ink);background:var(--ink);color:var(--onink)}
@@ -51,18 +51,26 @@
   .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
   .track{height:6px;background:var(--line);border-radius:3px;position:relative;margin-top:8px}
   .track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0%}
-  .track .gapseg{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--accent) 0 4px,transparent 4px 8px);
+  .track .gapseg{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--gap, var(--accent)) 0 4px,transparent 4px 8px);
                  border-radius:3px}
 
   /* ============ 吹き出しスタイル（文法の部品だけ：特定作品の顔は真似ない） ============ */
-  /* speech: 標準の丸み＋しっぽ */
-  .stage[data-style="speech"] .bubble{border-radius:14px}
+  /* speech: 標準の丸み＋しっぽ。丸みはスキンの radius が決める */
+  .stage[data-style="speech"] .bubble{border-radius:var(--radius, 14px)}
   .stage[data-style="speech"] .bubble::after{content:"";position:absolute;bottom:-7px;left:22px;
     width:12px;height:12px;background:inherit;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
     transform:rotate(45deg) skew(12deg,12deg)}
   .stage[data-style="speech"] .row.right .bubble::after{left:auto;right:22px}
   .stage[data-style="speech"] .row.center .bubble::after{display:none}
   .stage[data-style="speech"] .bubble.unknown::after{display:none}
+  /* スキンの tail：none はしっぽを消す／dots は点のしっぽに替える（speech のみ） */
+  .stage[data-style="speech"][data-tail="none"] .bubble::after{display:none}
+  .stage[data-style="speech"][data-tail="dots"] .row{margin-bottom:24px}
+  .stage[data-style="speech"][data-tail="dots"] .bubble::after{width:8px;height:8px;border-radius:50%;
+    border:1.5px solid var(--ink);transform:none;bottom:-14px}
+  .stage[data-style="speech"][data-tail="dots"] .bubble::before{content:"";position:absolute;bottom:-23px;left:17px;
+    width:5px;height:5px;border-radius:50%;background:inherit;border:1.5px solid var(--ink)}
+  .stage[data-style="speech"][data-tail="dots"] .row.right .bubble::before{left:auto;right:17px}
   /* thought: 雲形（楕円）＋点のしっぽ。横に広がり過ぎないよう幅を絞り、字は中央へ */
   .stage[data-style="thought"] .bubble{border-radius:50%;max-width:64%;
     padding:20px 28px 22px;text-align:center}
@@ -80,14 +88,14 @@
      余白（縦36px・横50px）がそれを上回る＝字は常に安全域の中に収まる */
   .stage[data-style="shout"] .bubble{border:none;background:transparent!important;
     padding:36px 50px 38px;max-width:88%;isolation:isolate}
-  .stage[data-style="shout"] .row.right .bubble{color:var(--onink)}
+  .stage[data-style="shout"] .row.right .bubble{color:var(--on-b, var(--onink))}
   /* whisper: 破線＋小さめ＋静かな色 */
-  .stage[data-style="whisper"] .bubble{border:1.5px dashed var(--muted);border-radius:14px;
+  .stage[data-style="whisper"] .bubble{border:1.5px dashed var(--muted);border-radius:var(--radius, 14px);
     color:var(--muted);font-size:13px;background:var(--card)}
   .stage[data-style="whisper"] .row.right .bubble{background:var(--card);color:var(--muted);border-color:var(--muted)}
   .stage[data-style="whisper"] .row.right .bubble .who{color:var(--muted)}
   /* narration: 四角・しっぽなし（二重線で「箱」らしく） */
-  .stage[data-style="narration"] .bubble{border-radius:0;border:1.5px solid var(--ink);
+  .stage[data-style="narration"] .bubble{border-radius:0;border:var(--bwidth, 1.5px) var(--bstyle, solid) var(--ink);
     outline:1px solid var(--ink);outline-offset:3px}
   .stage[data-style="narration"] .row.right .bubble{background:var(--card);color:var(--ink)}
   .stage[data-style="narration"] .row.right .bubble .who{color:var(--muted)}
@@ -95,11 +103,11 @@
   .stage[data-style="electronic"] .bubble{border:none;background:transparent!important;
     font-family:ui-monospace,Menlo,monospace;
     font-size:13.5px;letter-spacing:.02em;padding:14px 20px 15px;isolation:isolate}
-  .stage[data-style="electronic"] .row.right .bubble{color:var(--onink)}
+  .stage[data-style="electronic"] .row.right .bubble{color:var(--on-b, var(--onink))}
   /* SVG 吹き出し形（shout／electronic 共通の下地） */
   .bubsvg{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:-1;overflow:visible}
-  .bubsvg .shape{fill:var(--card);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
-  .row.right .bubsvg .shape{fill:var(--ink)}
+  .bubsvg .shape{fill:var(--fill-a, var(--card));stroke:var(--ink);stroke-width:var(--bwidth, 1.5px);stroke-linejoin:round}
+  .row.right .bubsvg .shape{fill:var(--fill-b, var(--ink))}
   .stage[data-style="shout"] .bubsvg{display:block}
   .stage[data-style="shout"] .bubsvg .shape-elec{display:none}
   .stage[data-style="electronic"] .bubsvg{display:block}
@@ -145,6 +153,15 @@
     <button data-lang-btn="en" aria-pressed="false">EN</button>
   </div>
 
+  <div class="styles" id="skinBar" role="group" aria-label="スキン切替">
+    <span class="lab" id="skinLab">スキン：</span>
+    <button data-skin-btn="paper" aria-pressed="false">紙と墨</button>
+    <button data-skin-btn="night" aria-pressed="false">夜の帳面</button>
+    <button data-skin-btn="manuscript" aria-pressed="false">原稿用紙</button>
+    <button data-skin-btn="custom" id="skinCustomBtn" aria-pressed="false" hidden>カスタム</button>
+  </div>
+
+  <p class="note" id="skinNote"></p>
   <p class="note" id="dataNote"></p>
 </div>
 
@@ -169,7 +186,18 @@ var STRINGS = {
     unknown: "[不明]",
     gapLead: "間に ",
     customNote: function(n){ return "カスタムデータ（URL ハッシュから読み込み）： " + n + "発話。"; },
-    badNote: "渡されたデータ（#data=）を読み取れなかったため、見本データを表示しています。"
+    badNote: "渡されたデータ（#data=）を読み取れなかったため、見本データを表示しています。",
+    skinLab: "スキン：", skinAria: "スキン切替",
+    skinNames: { paper:"紙と墨", night:"夜の帳面", manuscript:"原稿用紙", custom:"カスタム" },
+    skinApplied: function(name){ return "スキン「" + name + "」を適用しています。"; },
+    skinBad: "渡されたスキン（#skin=）を読み取れなかったため、既定の顔で表示しています。",
+    corrHead: "スキンの直し：",
+    corr: {
+      gapFence: "間の印の色が地と同じだったので、墨色に戻しました",
+      unknownFence: "[不明] の破線は文法の印なので、スキンでは変えられません",
+      radius: "角の丸みを範囲内（0〜30）に収めました",
+      slot: function(s){ return s + " は読めなかったので既定に戻しました"; }
+    }
   },
   en: {
     title: "keifu-balloon embed — speech-balloon playback (embed edition)",
@@ -186,7 +214,18 @@ var STRINGS = {
     unknown: "[unknown]",
     gapLead: "",
     customNote: function(n){ return "Custom data (loaded from the URL hash): " + n + " utterances."; },
-    badNote: "The data passed in (#data=) could not be read, so a sample dataset is shown instead."
+    badNote: "The data passed in (#data=) could not be read, so a sample dataset is shown instead.",
+    skinLab: "Skin:", skinAria: "Skin",
+    skinNames: { paper:"Paper & Ink", night:"Night Ledger", manuscript:"Manuscript Paper", custom:"Custom" },
+    skinApplied: function(name){ return "Skin \"" + name + "\" is applied."; },
+    skinBad: "The skin passed in (#skin=) could not be read, so the default face is shown.",
+    corrHead: "Skin corrections: ",
+    corr: {
+      gapFence: "gapInk matched the paper, so it was set back to ink",
+      unknownFence: "the dashed outline of [unknown] is a grammar mark and cannot be changed by a skin",
+      radius: "radius was clamped into range (0-30)",
+      slot: function(s){ return s + " could not be read and was reset to the default"; }
+    }
   }
 };
 function T(){ return STRINGS[LANG]; }
@@ -329,12 +368,161 @@ function cuesFromCustom(obj){
   cues.sort(function(a,b){ return a.start - b.start; });
   return cues;
 }
+function hashParam(name){
+  var m = (location.hash || "").match(new RegExp("(?:^#|&)" + name + "=([^&]+)"));
+  return m ? m[1] : null;
+}
 function readHashData(){
-  var m = (location.hash || "").match(/(?:^#|&)data=([^&]+)/);
-  if (!m) return { kind:"none" };
+  var raw = hashParam("data");
+  if (!raw) return { kind:"none" };
   try {
-    var cues = cuesFromCustom(JSON.parse(b64urlDecode(decodeURIComponent(m[1]))));
+    var cues = cuesFromCustom(JSON.parse(b64urlDecode(decodeURIComponent(raw))));
     if (cues) return { kind:"ok", cues:cues };
+  } catch (e) { /* fall through */ }
+  return { kind:"bad" };
+}
+
+/* ============ スキン（顔のパラメータ集合。画像でも描き写しでもない、データ） ============
+   仕様の下書きは SKIN.md。スロットは12個まで。知らないキーは無視し、
+   読めないスロットは家の既定へ戻す。
+   文法の柵（適合）：意味を持つ印はスキンで変えられない——
+   ・間の印は、長さの札と一緒に必ず出る（色が地と同化する指定は墨へ直して知らせる）
+   ・[不明] の吹き出しは、スキンの border 指定によらず常に破線
+   ・ナレーションは常に「箱」の形を保つ */
+var SKIN_DEFAULTS = { paper:"#f7f7f8", ink:"#151516", accent:"#e8a100",
+  fillA:"#ffffff", fillB:"#151516", radius:14, border:"solid", tail:"triangle",
+  font:"sans", gapInk:"#e8a100", chipInk:"#6b6b70" };
+var BUILTIN_SKINS = {
+  paper: { name:{ ja:"紙と墨", en:"Paper & Ink" }, paper:"#f7f7f8", ink:"#151516",
+    accent:"#e8a100", fillA:"#ffffff", fillB:"#151516", radius:14, border:"solid",
+    tail:"triangle", font:"sans", gapInk:"#e8a100", chipInk:"#6b6b70" },
+  night: { name:{ ja:"夜の帳面", en:"Night Ledger" }, paper:"#12151d", ink:"#e9e4d6",
+    accent:"#e8a100", fillA:"#1e2431", fillB:"#e9e4d6", radius:4, border:"solid",
+    tail:"triangle", font:"sans", gapInk:"#e8a100", chipInk:"#9aa7bd" },
+  manuscript: { name:{ ja:"原稿用紙", en:"Manuscript Paper" }, paper:"#f3ead3", ink:"#2b2620",
+    accent:"#b3543f", fillA:"#fdfaf0", fillB:"#2b2620", radius:2, border:"double",
+    tail:"none", font:"serif", gapInk:"#b3543f", chipInk:"#8a7a5c" }
+};
+var SKIN_FONTS = {
+  sans: 'system-ui,-apple-system,"Hiragino Sans",sans-serif',
+  serif: '"Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho",Georgia,serif',
+  mono: 'ui-monospace,Menlo,Consolas,"Courier New",monospace'
+};
+var SKIN_COLOR_SLOTS = ["paper","ink","accent","fillA","fillB","gapInk","chipInk"];
+function normColor(v){
+  if (typeof v !== "string") return null;
+  var m = v.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return null;
+  var h = m[1].toLowerCase();
+  if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  return "#" + h;
+}
+function validateSkin(raw, isBuiltin){
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  var corr = [], skin = {};
+  SKIN_COLOR_SLOTS.forEach(function(k){
+    var c = normColor(raw[k]);
+    if (c) skin[k] = c;
+    else { skin[k] = SKIN_DEFAULTS[k]; if (raw[k] !== undefined) corr.push({code:"slot", slot:k}); }
+  });
+  var r = (typeof raw.radius === "number") ? raw.radius
+        : (typeof raw.radius === "string" && raw.radius.trim() !== "" ? Number(raw.radius) : NaN);
+  if (isFinite(r)){
+    if (r < 0 || r > 30){ skin.radius = Math.min(30, Math.max(0, Math.round(r))); corr.push({code:"radius"}); }
+    else skin.radius = r;
+  } else { skin.radius = SKIN_DEFAULTS.radius; if (raw.radius !== undefined) corr.push({code:"slot", slot:"radius"}); }
+  [["border",["solid","dashed","double"]],["tail",["triangle","dots","none"]],["font",["sans","serif","mono"]]]
+  .forEach(function(pair){
+    var k = pair[0];
+    if (pair[1].indexOf(raw[k]) >= 0) skin[k] = raw[k];
+    else { skin[k] = SKIN_DEFAULTS[k]; if (raw[k] !== undefined) corr.push({code:"slot", slot:k}); }
+  });
+  /* 柵その1：間の印の色が地（paper）と同化したら、印が見えなくなる。墨へ戻して知らせる */
+  if (skin.gapInk === skin.paper){
+    skin.gapInk = (skin.ink !== skin.paper) ? skin.ink : skin.accent;
+    corr.push({code:"gapFence"});
+  }
+  /* 柵その2：[不明] の破線は CSS 側で !important に固定してある（スキンでは外せない）。
+     実線・二重線を指定してきた時だけ、その事を注記で知らせる */
+  if (!isBuiltin && raw.border !== undefined && raw.border !== "dashed")
+    corr.push({code:"unknownFence"});
+  return { skin:skin, corrections:corr };
+}
+function hexRgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+function blendHex(a, b, t){ /* a を t だけ b へ寄せた色 */
+  var x = hexRgb(a), y = hexRgb(b), out = "#";
+  for (var i=0;i<3;i++){ var v = Math.round(x[i]*(1-t) + y[i]*t); out += (v<16?"0":"") + v.toString(16); }
+  return out;
+}
+function contrastOn(bg){ /* 地の上に置く文字色：明るい地には墨、暗い地には紙 */
+  var c = hexRgb(bg), lum = (0.299*c[0] + 0.587*c[1] + 0.114*c[2]) / 255;
+  return lum > 0.6 ? "#151516" : "#f7f7f8";
+}
+var skinState = { kind:"none" }; /* none | builtin | custom | bad */
+var customSkinCache = null;      /* {skin, name, corrections} */
+function skinDisplayName(){
+  if (skinState.kind === "builtin") return BUILTIN_SKINS[skinState.key].name[LANG];
+  if (skinState.kind === "custom") return skinState.name || T().skinNames.custom;
+  return "";
+}
+function renderSkinNote(){
+  var el = document.getElementById("skinNote"), t = T();
+  if (!el) return;
+  if (skinState.kind === "bad"){ el.textContent = t.skinBad; el.classList.add("warn"); return; }
+  if (skinState.kind === "none"){ el.textContent = ""; el.classList.remove("warn"); return; }
+  var msg = t.skinApplied(skinDisplayName());
+  var corr = skinState.corrections || [];
+  if (corr.length){
+    var parts = corr.map(function(c){
+      if (c.code === "slot") return t.corr.slot(c.slot);
+      return t.corr[c.code] || c.code;
+    });
+    msg += " " + t.corrHead + parts.join(LANG === "en" ? "; " : "／");
+  }
+  el.textContent = msg;
+  el.classList.remove("warn");
+}
+function applySkin(skin, state){
+  var root = document.documentElement.style;
+  root.setProperty("--paper", skin.paper);
+  root.setProperty("--stage", skin.paper);
+  root.setProperty("--ink", skin.ink);
+  root.setProperty("--accent", skin.accent);
+  root.setProperty("--fill-a", skin.fillA);
+  root.setProperty("--fill-b", skin.fillB);
+  root.setProperty("--on-b", contrastOn(skin.fillB));
+  root.setProperty("--onink", contrastOn(skin.ink));
+  root.setProperty("--gap", skin.gapInk);
+  root.setProperty("--chip", skin.chipInk);
+  root.setProperty("--radius", skin.radius + "px");
+  root.setProperty("--bstyle", skin.border);
+  root.setProperty("--bwidth", skin.border === "double" ? "3px" : "1.5px");
+  root.setProperty("--line", blendHex(skin.ink, skin.paper, 0.72));
+  root.setProperty("--muted", blendHex(skin.ink, skin.paper, 0.42));
+  document.body.style.fontFamily = SKIN_FONTS[skin.font] || SKIN_FONTS.sans;
+  document.getElementById("stage").setAttribute("data-tail", skin.tail);
+  skinState = state;
+  document.querySelectorAll("[data-skin-btn]").forEach(function(b){
+    var k = b.getAttribute("data-skin-btn");
+    var on = (state.kind === "builtin" && k === state.key) || (state.kind === "custom" && k === "custom");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  renderSkinNote();
+}
+function applyBuiltinSkin(key){
+  var v = validateSkin(BUILTIN_SKINS[key], true);
+  applySkin(v.skin, { kind:"builtin", key:key, corrections:[] });
+}
+function readHashSkin(){
+  var raw = hashParam("skin");
+  if (!raw) return { kind:"none" };
+  try {
+    var obj = JSON.parse(b64urlDecode(decodeURIComponent(raw)));
+    var v = validateSkin(obj, false);
+    if (v){
+      var name = (typeof obj.name === "string" && obj.name.trim()) ? obj.name.trim().slice(0,40) : null;
+      return { kind:"ok", skin:v.skin, corrections:v.corrections, name:name };
+    }
   } catch (e) { /* fall through */ }
   return { kind:"bad" };
 }
@@ -567,6 +755,14 @@ function applyLang(){
   document.querySelectorAll("[data-lang-btn]").forEach(function(b){
     b.setAttribute("aria-pressed", b.getAttribute("data-lang-btn")===LANG ? "true" : "false");
   });
+  document.getElementById("skinLab").textContent = t.skinLab;
+  document.getElementById("skinBar").setAttribute("aria-label", t.skinAria);
+  document.querySelectorAll("[data-skin-btn]").forEach(function(b){
+    var k = b.getAttribute("data-skin-btn");
+    if (k === "custom") b.textContent = (skinState.kind === "custom" && skinState.name) ? skinState.name : t.skinNames.custom;
+    else b.textContent = t.skinNames[k];
+  });
+  renderSkinNote();
   renderNote();
   if (cur) setBtn();
 }
@@ -590,10 +786,48 @@ document.getElementById("langBar").addEventListener("click", function(e){
   if (b && b.getAttribute("data-lang-btn") !== LANG) setLang(b.getAttribute("data-lang-btn"));
 });
 
-/* ============ 起動：?data= / ?style= / ?lang= と #data= を読む ============ */
+/* ============ スキンの選択（組み込みは ?skin= にも残す。カスタムはハッシュ由来） ============ */
+function dropHashParam(name){
+  var parts = (location.hash || "").replace(/^#/, "").split("&").filter(function(p){
+    return p && p.split("=")[0] !== name;
+  });
+  return parts.length ? "#" + parts.join("&") : "";
+}
+document.getElementById("skinBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-skin-btn]");
+  if (!b) return;
+  var k = b.getAttribute("data-skin-btn");
+  if (k === "custom"){
+    if (customSkinCache) applySkin(customSkinCache.skin,
+      { kind:"custom", name:customSkinCache.name, corrections:customSkinCache.corrections });
+    return;
+  }
+  if (!BUILTIN_SKINS[k]) return;
+  var u = new URL(location.href);
+  u.searchParams.set("skin", k);
+  u.hash = dropHashParam("skin"); /* ハッシュのカスタムより、押した組み込みを優先する */
+  history.replaceState(null, "", u.toString());
+  applyBuiltinSkin(k);
+});
+
+/* ============ 起動：?data= / ?style= / ?lang= / ?skin= と #data= / #skin= を読む ============ */
 (function boot(){
   var q = new URLSearchParams(location.search);
   applyLang();
+  var hs = readHashSkin();
+  if (hs.kind === "ok"){
+    customSkinCache = { skin:hs.skin, name:hs.name, corrections:hs.corrections };
+    var cb = document.getElementById("skinCustomBtn");
+    cb.hidden = false;
+    cb.textContent = hs.name || T().skinNames.custom;
+    applySkin(hs.skin, { kind:"custom", name:hs.name, corrections:hs.corrections });
+  } else if (hs.kind === "bad"){
+    skinState = { kind:"bad" };
+    renderSkinNote();
+  } else {
+    var sk = q.get("skin");
+    if (sk && BUILTIN_SKINS[sk]) applyBuiltinSkin(sk);
+  }
   var hd = readHashData();
   if (hd.kind === "ok"){
     noteState = { kind:"custom", n: hd.cues.length };
@@ -617,6 +851,17 @@ window.__proto = {
   get steps(){ return cur.steps; },
   get totalPlay(){ return cur.totalPlay; },
   get dataKey(){ return cur.key; },
+  get skinState(){ return skinState; },
+  validateSkin: validateSkin,
+  applySkinJson: function(obj){
+    var v = validateSkin(obj, false);
+    if (!v) return null;
+    var name = (typeof obj.name === "string" && obj.name.trim()) ? obj.name.trim().slice(0,40) : null;
+    customSkinCache = { skin:v.skin, name:name, corrections:v.corrections };
+    document.getElementById("skinCustomBtn").hidden = false;
+    applySkin(v.skin, { kind:"custom", name:name, corrections:v.corrections });
+    return v;
+  },
   setStyle: setStyle,
   setData: function(key){ loadData(key); },
   showUpTo: function(n){ reset(); var c=0;
