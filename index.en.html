@@ -45,6 +45,7 @@
   .styles .lab{font-size:12px;color:var(--muted);margin-right:2px}
   .styles button{background:transparent;color:var(--ink);font-size:12.5px;padding:5px 12px}
   .styles button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .styles select{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);max-width:100%;cursor:pointer}
   .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
   .track{height:6px;background:var(--line);border-radius:3px;position:relative;margin-top:8px}
   .track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0%}
@@ -190,10 +191,31 @@ html[data-mode="system"] .pgmsg{color:#ff9d94}
           <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span><span class="typed" aria-hidden="true"> makes small things better.</span></span></a></div>
   <div class="toprow"><p class="sg-lang"><a href="index.html">日本語</a> · <b>English</b> · <a href="index.it.html">Italiano</a> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
   <h1>Balloon playback — a prototype (keifu-balloon)</h1>
-  <p class="sub">An expression-layer prototype that reads a meeting transcript in the same shape as keifu-mcp's from_transcript, and plays the utterances back as speech balloons, one by one. Both datasets are fictional sample meetings.</p>
+  <p class="sub">An expression-layer prototype that reads a meeting transcript in the same shape as keifu-mcp's from_transcript, and plays the utterances back as speech balloons, one by one. All samples are fictional conversations, spanning genres from work, everyday life and stories.</p>
   <p class="sub">Playback is compressed, but long pauses are never skipped — they appear as markers. Balloon styles can be switched mid-playback; they are built only from generic balloon parts.</p>
   <p class="sub" id="dataNote"></p>
-  <div class="styles" id="dataBar" role="group" aria-label="data"><span class="lab">Data:</span><button data-data-btn="short" aria-pressed="true">Short meeting</button><button data-data-btn="standup" aria-pressed="false">Morning standup</button></div>
+  <div class="styles" id="dataBar" role="group" aria-label="data">
+    <span class="lab">Data:</span>
+    <select id="dataSel" aria-label="data">
+      <optgroup label="Work">
+        <option value="short" selected>Short meeting</option>
+        <option value="standup">Morning standup</option>
+        <option value="undecided">The undecided meeting</option>
+        <option value="support">Support call</option>
+        <option value="interview">Job interview</option>
+      </optgroup>
+      <optgroup label="Everyday">
+        <option value="family">Family video call</option>
+        <option value="dinner">Deciding dinner</option>
+        <option value="hospital">Hospital reception</option>
+        <option value="moving">Moving quote call</option>
+      </optgroup>
+      <optgroup label="Stories">
+        <option value="folktale">A folktale</option>
+        <option value="detective">The detective and the assistant</option>
+      </optgroup>
+    </select>
+  </div>
   <div class="styles" id="styleBar" role="group" aria-label="style"><span class="lab">Style:</span><button data-style-btn="speech" aria-pressed="true">Speech</button><button data-style-btn="thought" aria-pressed="false">Thought</button><button data-style-btn="shout" aria-pressed="false">Shout</button><button data-style-btn="whisper" aria-pressed="false">Whisper</button><button data-style-btn="narration" aria-pressed="false">Narration</button><button data-style-btn="electronic" aria-pressed="false">Electronic</button></div>
   <div class="stage" id="stage" data-style="speech" style="margin-top:10px"></div>
   <div class="bar">
@@ -301,11 +323,156 @@ var TURNS = [
 ["Sasaki",1,3,"I'll take a look, and ping you when it's done."],
 ["Tanaka",1,4,"Thank you. Let's have a good day, everyone."]
 ];
+var TURNS_UNDECIDED = [
+["Takano",0,6,"Let's settle the date for next month's all-hands. We have three candidates."],
+["Tamura",2,5,"I'd prefer the first week. The end of the month is closing time and busy."],
+["Okada",2,5,"The second week clashes with my business trip. How about the third?"],
+["Takano",45,4,"Hmm… the third week depends on whether we can book the room."],
+["Tamura",2,6,"We could reserve the room first and decide afterwards."],
+["Okada",120,5,"Sorry, I was thinking. Shouldn't we first agree on what this meeting is for?"],
+["Takano",3,6,"It's a review of the first half and sharing plans for the second. That hasn't changed."],
+["Tamura",2,4,"So it comes down to the first week or the third."],
+["Okada",75,6,"…Either works for me, honestly. Please decide by everyone else's schedule."],
+["Takano",2,5,"That won't settle it. Let's narrow it to two candidates today and take it away."],
+["Tamura",1,3,"Understood."],
+["Okada",1,4,"We'll continue at the same time next week."]
+];
+
+var TURNS_SUPPORT = [
+["Sato",0,5,"Thank you for calling. This is Sato from support."],
+["Murakami",1,6,"Hello — the rice cooker that arrived yesterday won't turn on."],
+["Sato",1,5,"I'm sorry for the trouble. May I ask for the model number?"],
+["Murakami",2,4,"Let me see, it's on the bottom. It's the RC-10."],
+["Sato",1,6,"Thank you. I'll check the stock and your warranty — one moment, please."],
+["Sato",35,7,"Thank you for waiting. You're within warranty, so we'll replace it free of charge. We'll collect it tomorrow."],
+["Murakami",1,4,"That's a relief. I've kept the box."],
+["Sato",1,6,"Please put it back in the original box. The driver will bring the return label."],
+["Murakami",1,3,"Understood. Thank you."],
+["Sato",1,5,"The new one arrives the day after tomorrow. Is there anything else I can help with?"],
+["Murakami",1,3,"No, that's all. Thank you very much."]
+];
+
+var TURNS_INTERVIEW = [
+["Nakamura",0,5,"Thank you for coming in today. Could you start by introducing yourself?"],
+["Hayashi",1,8,"My name is Hayashi. For five years I handled stock control at a retail store. I like working with numbers, and I ran the monthly stocktake."],
+["Kobayashi",1,5,"What made you apply to our company?"],
+["Hayashi",20,7,"You build your tools by listening to the people on the floor. I felt my experience could be useful here."],
+["Nakamura",1,5,"If you had to name one strength and one weakness?"],
+["Hayashi",1,7,"My strength is planning ahead. My weakness is that I sometimes think too long before I start."],
+["Kobayashi",1,4,"How do you deal with that weakness?"],
+["Hayashi",1,6,"I start small and fix things as I go. Lately I make a point of moving my hands sooner."],
+["Nakamura",1,4,"Thank you. Do you have any questions for us?"],
+["Hayashi",1,5,"Could you tell me the size of the team I'd join, and what a typical day looks like?"]
+];
+
+var TURNS_FAMILY = [
+["Haru",0,5,"Hello, can you see me? I heard you're coming over this weekend."],
+["Miki",1,5,"We can see you. We'll arrive around eleven on Saturday — let's have lunch together."],
+["Sora",1,3,"Grandma, are the tomatoes in your garden red yet?"],
+["Haru",1,6,"They are. I'll save some for you. Is the train change all right?"],
+["Miki",65,6,"Sorry, I stepped away — the kettle was boiling. Only one change, it's fine."],
+["Sora",1,4,"I'm bringing my board game. I'll play it with you, Grandma."],
+["Haru",1,5,"Lovely. Then I'll make custard pudding for our snack."],
+["Miki",1,5,"We'll take the four o'clock train back on Sunday. No need to see us off at the station."],
+["Haru",1,4,"All right. Travel safe, all of you."],
+["Sora",1,2,"Okay, bye-bye!"],
+["Miki",1,3,"See you Saturday. Bye for now."]
+];
+
+var TURNS_DINNER = [
+["Sachiko",0,4,"What shall we have for dinner tonight? There's chicken and cabbage in the fridge."],
+["Yui",1,3,"Curry! Not yesterday's leftovers, a fresh one."],
+["Kenji",1,4,"We had curry last week too. How about a hot pot?"],
+["Sachiko",1,4,"We're out of napa cabbage for a hot pot. Shall I go and buy some?"],
+["Yui",1,3,"It's cold, so hot pot. Curry tomorrow."],
+["Kenji",40,5,"I checked the fridge. There's half a cabbage at the back, and tofu as well."],
+["Sachiko",1,4,"Then it's a hot pot tonight. Udon noodles to finish."],
+["Yui",1,2,"Yay!"],
+["Kenji",1,4,"Miso or soy sauce for the broth?"],
+["Sachiko",1,3,"Miso today. Yui, wipe the table for me."],
+["Yui",1,2,"Okay!"]
+];
+
+var TURNS_HOSPITAL = [
+["Reception",0,4,"Good morning. May I have the name on your appointment?"],
+["Ota",1,4,"It's Ota, for ten o'clock. I'm afraid I forgot my insurance card."],
+["Reception",1,5,"That's all right. We'll take today as self-pay, and settle it next time you bring the card."],
+["Ota",1,3,"Thank you. It's my knee today."],
+["Reception",1,6,"One moment, please. I'll check the appointment list and the queue."],
+["Reception",30,6,"Thank you for waiting. We'll call you around ten twenty. Please fill in this questionnaire."],
+["Ota",1,3,"Of course. Do you have a pen?"],
+["Reception",1,3,"Please use this one, and hand the form back when you're done."],
+["Ota",1,2,"Thank you."],
+["Reception",1,4,"Please take a seat. We'll call your name."]
+];
+
+var TURNS_MOVING = [
+["Ishikawa",0,5,"Thank you for calling Ishikawa Moving. How can I help?"],
+["Mori",1,5,"I'd like to move on the fifteenth of next month, from a two-bedroom flat to a house."],
+["Ishikawa",1,5,"Certainly. Let me ask about your belongings. Any large furniture?"],
+["Mori",1,6,"A fridge and a washing machine, two beds and three bookshelves. About forty boxes, I think."],
+["Ishikawa",1,6,"Understood. One two-tonne truck and a crew of three should do it. Let me check the truck schedule."],
+["Ishikawa",25,7,"Thank you for waiting. The morning slot on the fifteenth is free. The estimate is 128,000 yen, tax included."],
+["Mori",1,4,"That's more than I expected. Would a weekday be cheaper?"],
+["Ishikawa",1,6,"Thursday the thirteenth would be 105,000 yen. The afternoon slot takes another 5,000 off."],
+["Mori",1,4,"The afternoon slot, please. Can you supply boxes?"],
+["Ishikawa",1,5,"We deliver twenty boxes free. Extra boxes are 110 yen each."],
+["Mori",1,3,"Then I'll book the afternoon of the thirteenth."],
+["Ishikawa",1,5,"Thank you. We'll call tomorrow to confirm."]
+];
+
+var TURNS_FOLKTALE = [
+["Narrator",0,7,"Long ago, in a village at the foot of the mountains, there lived an old charcoal maker and his wife."],
+["Old man",1,5,"Wife, something strange happened in the mountains today."],
+["Old woman",1,3,"Oh my. What happened?"],
+["Old man",1,7,"I freed a fox cub from a trap, and it turned and bowed to me three times."],
+["Narrator",1,6,"That night, there came a knocking at the door. Tap, tap, tap."],
+["Old woman",30,4,"…Who could that be, at this time of night?"],
+["Old man",1,4,"Let's open it. They must be freezing."],
+["Narrator",1,7,"Outside the door stood a little girl, covered in snow and shivering."],
+["Old woman",1,5,"Oh, come in, come in. Warm yourself by the fire."],
+["Old man",1,5,"What's your name, little one?"],
+["Narrator",1,8,"The girl said only 'Kon', and smiled. And so their life together began."],
+["Narrator",2,5,"The story continues tomorrow. Good night."]
+];
+
+var TURNS_DETECTIVE = [
+["Shirai",0,5,"Sir, the warehouse door was locked from the inside last night. A locked room."],
+["Kuroda",1,5,"And the windows? The shutters and the latches?"],
+["Shirai",1,5,"The windows were latched too. But the mesh on the vent was coming loose."],
+["Kuroda",1,6,"How wide is the vent? Not wide enough for a person, surely."],
+["Shirai",1,4,"About thirty centimetres. No adult could pass."],
+["Kuroda",60,5,"…No. What passes through isn't a person. It's a string. The latch can be worked from outside with a string."],
+["Shirai",1,4,"A string? How?"],
+["Kuroda",1,7,"Loop it over the latch knob and pull it through the vent. Draw the string out afterwards, and nothing remains."],
+["Shirai",1,5,"Then the culprit is someone who could get behind the warehouse."],
+["Kuroda",1,6,"Exactly. Did you photograph the footprints at the back before the rain washed them away?"],
+["Shirai",1,3,"Yes, all of them."]
+];
+
 var DATASETS = {
   short: { label:"Short meeting", cues: parseVTT(VTT),
            note:"Short meeting: 3 people, 6 utterances, one 5-minute pause, one line with no speaker." },
   standup: { label:"Morning standup", cues: buildTurns(TURNS),
-             note:"Morning standup: 4 people, 10 utterances, with one 25-second pause while a screen is shared." }
+             note:"Morning standup: 4 people, 10 utterances, with one 25-second pause while a screen is shared." },
+  undecided: { label:"The undecided meeting", cues: buildTurns(TURNS_UNDECIDED),
+               note:"The undecided meeting: 3 people, 12 utterances, with silences of 45 seconds, 2 minutes and 75 seconds. Nothing is decided." },
+  support: { label:"Support call", cues: buildTurns(TURNS_SUPPORT),
+             note:"Support call: 2 people, 11 utterances, with one 35-second pause while the agent checks." },
+  interview: { label:"Job interview", cues: buildTurns(TURNS_INTERVIEW),
+               note:"Job interview: 3 people, 10 utterances, with one 20-second pause while the candidate thinks." },
+  family: { label:"Family video call", cues: buildTurns(TURNS_FAMILY),
+            note:"Family video call: 3 people, 11 utterances, with one pause of 1 minute 5 seconds while the kettle boils." },
+  dinner: { label:"Deciding dinner", cues: buildTurns(TURNS_DINNER),
+            note:"Deciding dinner: 3 people, 11 utterances, with one 40-second pause while someone checks the fridge." },
+  hospital: { label:"Hospital reception", cues: buildTurns(TURNS_HOSPITAL),
+              note:"Hospital reception: 2 people, 10 utterances, with one 30-second pause while the desk checks the queue." },
+  moving: { label:"Moving quote call", cues: buildTurns(TURNS_MOVING),
+            note:"Moving quote call: 2 people, 12 utterances. Quotes of 128,000 and 105,000 yen, with one 25-second pause to check the truck schedule." },
+  folktale: { label:"A folktale", cues: buildTurns(TURNS_FOLKTALE),
+              note:"A folktale: 3 voices, 12 utterances, with one 30-second pause after the knock at the door." },
+  detective: { label:"The detective and the assistant", cues: buildTurns(TURNS_DETECTIVE),
+               note:"The detective and the assistant: 2 people, 11 utterances, with one 60-second silence while the detective thinks." }
 };
 /* ============ 再生スケジュール（圧縮） ============
    表示時間は「文字数」で決める：0.4秒 ＋ 1文字あたり0.018秒、下限0.5秒・上限3.0秒。
@@ -371,9 +538,8 @@ function loadData(key){
     (gaps.length ? gaps.map(gapLabel).join(", ") : "none") +
     " of " + fmt(cur.total) + " in total). Playback is compressed, but pauses are never skipped — each one appears as a marker. Full playback takes about " +
     Math.round(cur.totalPlay) + " seconds.";
-  document.querySelectorAll("[data-data-btn]").forEach(function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-data-btn")===key ? "true" : "false");
-  });
+  var dsel = document.getElementById("dataSel");
+  if (dsel && dsel.value !== key) dsel.value = key;
   reset();
 }
 
@@ -465,9 +631,8 @@ document.getElementById("styleBar").addEventListener("click", function(e){
   var b = e.target.closest("[data-style-btn]");
   if (b) setStyle(b.getAttribute("data-style-btn"));
 });
-document.getElementById("dataBar").addEventListener("click", function(e){
-  var b = e.target.closest("[data-data-btn]");
-  if (b && b.getAttribute("data-data-btn") !== cur.key) loadData(b.getAttribute("data-data-btn"));
+document.getElementById("dataSel").addEventListener("change", function(e){
+  if (e.target.value !== cur.key) loadData(e.target.value);
 });
 
 var timer = null, stepIdx = 0, playing = false;

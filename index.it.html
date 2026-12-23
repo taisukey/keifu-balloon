@@ -45,6 +45,7 @@
   .styles .lab{font-size:12px;color:var(--muted);margin-right:2px}
   .styles button{background:transparent;color:var(--ink);font-size:12.5px;padding:5px 12px}
   .styles button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .styles select{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);max-width:100%;cursor:pointer}
   .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
   .track{height:6px;background:var(--line);border-radius:3px;position:relative;margin-top:8px}
   .track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0%}
@@ -193,7 +194,15 @@ html[data-mode="system"] .pgmsg{color:#ff9d94}
   <p class="sub">Un prototipo di strato espressivo che legge la trascrizione di una riunione nella stessa forma di from_transcript di keifu-mcp, e riproduce gli interventi come fumetti, uno a uno. Entrambi i gruppi di dati sono riunioni di esempio inventate.</p>
   <p class="sub">La riproduzione è compressa, ma le pause lunghe non vengono mai saltate: appaiono come segni. Gli stili dei fumetti si possono cambiare durante la riproduzione; sono composti solo di parti generiche dei fumetti.</p>
   <p class="sub" id="dataNote"></p>
-  <div class="styles" id="dataBar" role="group" aria-label="data"><span class="lab">Dati:</span><button data-data-btn="short" aria-pressed="true">Riunione breve</button><button data-data-btn="standup" aria-pressed="false">Punto del mattino</button></div>
+  <div class="styles" id="dataBar" role="group" aria-label="data">
+    <span class="lab">Dati:</span>
+    <select id="dataSel" aria-label="dati">
+      <optgroup label="Lavoro">
+        <option value="short" selected>Riunione breve</option>
+        <option value="standup">Punto del mattino</option>
+      </optgroup>
+    </select>
+  </div>
   <div class="styles" id="styleBar" role="group" aria-label="style"><span class="lab">Stile:</span><button data-style-btn="speech" aria-pressed="true">Discorso</button><button data-style-btn="thought" aria-pressed="false">Pensiero</button><button data-style-btn="shout" aria-pressed="false">Urlo</button><button data-style-btn="whisper" aria-pressed="false">Sussurro</button><button data-style-btn="narration" aria-pressed="false">Narrazione</button><button data-style-btn="electronic" aria-pressed="false">Elettronico</button></div>
   <div class="stage" id="stage" data-style="speech" style="margin-top:10px"></div>
   <div class="bar">
@@ -371,9 +380,8 @@ function loadData(key){
     (gaps.length ? gaps.map(gapLabel).join(", ") : "nessuno") +
     " su " + fmt(cur.total) + " in totale). La riproduzione è compressa, ma le pause non vengono mai saltate: ognuna appare come un segno. La riproduzione completa dura circa " +
     Math.round(cur.totalPlay) + " secondi.";
-  document.querySelectorAll("[data-data-btn]").forEach(function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-data-btn")===key ? "true" : "false");
-  });
+  var dsel = document.getElementById("dataSel");
+  if (dsel && dsel.value !== key) dsel.value = key;
   reset();
 }
 
@@ -465,9 +473,8 @@ document.getElementById("styleBar").addEventListener("click", function(e){
   var b = e.target.closest("[data-style-btn]");
   if (b) setStyle(b.getAttribute("data-style-btn"));
 });
-document.getElementById("dataBar").addEventListener("click", function(e){
-  var b = e.target.closest("[data-data-btn]");
-  if (b && b.getAttribute("data-data-btn") !== cur.key) loadData(b.getAttribute("data-data-btn"));
+document.getElementById("dataSel").addEventListener("change", function(e){
+  if (e.target.value !== cur.key) loadData(e.target.value);
 });
 
 var timer = null, stepIdx = 0, playing = false;

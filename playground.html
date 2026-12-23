@@ -45,6 +45,7 @@
   .styles .lab{font-size:12px;color:var(--muted);margin-right:2px}
   .styles button{background:transparent;color:var(--ink);font-size:12.5px;padding:5px 12px}
   .styles button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .styles select{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);max-width:100%;cursor:pointer}
   .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
   .track{height:6px;background:var(--line);border-radius:3px;position:relative;margin-top:8px}
   .track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0%}
@@ -193,7 +194,27 @@ html[data-mode="system"] .pgmsg{color:#ff9d94}
   <p class="sub">見本の文字起こしを選ぶか、下の欄に自分の WebVTT を貼ると、その場で吹き出し再生できます。貼った文はブラウザの中だけで読み、どこにも送りません。</p>
   <p class="sub">形式：WebVTT。話者は &lt;v 名前&gt;…&lt;/v&gt; と書きます。話者のない行は「不明」として中央に出ます。</p>
   <p class="sub" id="dataNote"></p>
-  <div class="styles" id="dataBar" role="group" aria-label="data"><span class="lab">見本：</span><button data-data-btn="standup" aria-pressed="true">朝のスタンドアップ</button><button data-data-btn="family" aria-pressed="false">家族のビデオ通話</button></div>
+  <div class="styles" id="dataBar" role="group" aria-label="data">
+    <span class="lab">見本：</span>
+    <select id="dataSel" aria-label="data">
+      <optgroup label="仕事">
+        <option value="standup" selected>朝のスタンドアップ</option>
+        <option value="undecided">決まらない会議</option>
+        <option value="support">電話の問い合わせ対応</option>
+        <option value="interview">面接の自己紹介</option>
+      </optgroup>
+      <optgroup label="暮らし">
+        <option value="family">家族のビデオ通話</option>
+        <option value="dinner">夕飯の献立会議</option>
+        <option value="hospital">病院の受付</option>
+        <option value="moving">引っ越しの見積もり電話</option>
+      </optgroup>
+      <optgroup label="物語">
+        <option value="folktale">昔話の語り</option>
+        <option value="detective">探偵と助手の推理</option>
+      </optgroup>
+    </select>
+  </div>
   <div class="styles" id="styleBar" role="group" aria-label="style"><span class="lab">スタイル：</span><button data-style-btn="speech" aria-pressed="true">発話</button><button data-style-btn="thought" aria-pressed="false">思考</button><button data-style-btn="shout" aria-pressed="false">叫び</button><button data-style-btn="whisper" aria-pressed="false">ささやき</button><button data-style-btn="narration" aria-pressed="false">ナレーション</button><button data-style-btn="electronic" aria-pressed="false">電波</button></div>
   <div class="stage" id="stage" data-style="speech" style="margin-top:10px"></div>
   <div class="bar">
@@ -317,11 +338,36 @@ function parseVTT(text){
 var VTT_STANDUP = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:04.000\n<v 田中>おはようございます。朝の確認を始めます。15分で終わらせましょう。</v>\n\n2\n00:00:05.000 --> 00:00:11.000\n<v 佐々木>おはようございます。昨日は注文画面の文言を直して、確認に出しました。</v>\n\n3\n00:00:12.000 --> 00:00:17.000\n<v 佐々木>今日は一覧画面の並び順を直します。午前中に終わる見込みです。</v>\n\n4\n00:00:18.000 --> 00:00:25.000\n<v 鈴木>おはようございます。昨日は問い合わせが3件あり、2件は返信済みです。残り1件は今日の午前中に返します。</v>\n\n5\n00:00:26.000 --> 00:00:30.000\n<v 高木>おはようございます。昨日は新しいパソコンの設定をしていました。</v>\n\n6\n00:00:55.000 --> 00:01:03.000\n<v 高木>すみません、画面の共有が遅れました。今日は設定の続きと、明日の打合せ資料を作ります。</v>\n\n7\n00:01:04.000 --> 00:01:09.000\n<v 田中>困っていることはありますか。</v>\n\n8\n00:01:10.000 --> 00:01:16.000\n<v 鈴木>返信文の確認をどなたかにお願いしたいです。5分ほどで済みます。</v>\n\n9\n00:01:17.000 --> 00:01:20.000\n<v 佐々木>私が見ます。終わったら声をかけます。</v>\n\n10\n00:01:21.000 --> 00:01:25.000\n<v 田中>ありがとうございます。では、今日もよろしくお願いします。</v>\n";
 var VTT_FAMILY = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n<v ハル>もしもし、見える？ 週末、うちに来るって聞いたよ。</v>\n\n2\n00:00:06.000 --> 00:00:11.000\n<v ミキ>見えてますよ。土曜の11時ごろに着く予定です。お昼は一緒に食べましょう。</v>\n\n3\n00:00:12.000 --> 00:00:15.000\n<v ソラ>おばあちゃん、庭のトマト、赤くなった？</v>\n\n4\n00:00:16.000 --> 00:00:22.000\n<v ハル>なったよ。あんたの分を取っておくからね。電車の乗り換えは大丈夫？</v>\n\n5\n00:01:27.000 --> 00:01:33.000\n<v ミキ>ごめんなさい、お湯が沸いたので少し外してました。乗り換えは1回だけです。</v>\n\n6\n00:01:34.000 --> 00:01:38.000\n<v ソラ>ぼく、すごろく持っていく。おばあちゃんとやる。</v>\n\n7\n00:01:39.000 --> 00:01:44.000\n<v ハル>いいねえ。じゃあ、おやつはプリンにしようか。</v>\n\n8\n00:01:45.000 --> 00:01:50.000\n<v ミキ>帰りは日曜の4時の電車にします。駅まで送らなくて大丈夫ですよ。</v>\n\n9\n00:01:51.000 --> 00:01:55.000\n<v ハル>分かった。気をつけて来るんだよ。</v>\n\n10\n00:01:56.000 --> 00:01:58.000\n<v ソラ>はーい、ばいばい。</v>\n\n11\n00:01:59.000 --> 00:02:02.000\n<v ミキ>では土曜に。ばいばい。</v>\n";
 
+var VTT_UNDECIDED = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:06.000\n<v 高野>では、来月の全体会議の日程を決めたいと思います。候補は三つあります。</v>\n\n2\n00:00:08.000 --> 00:00:13.000\n<v 田村>私は第一週が良いと思います。月末は締めで忙しいので。</v>\n\n3\n00:00:15.000 --> 00:00:20.000\n<v 岡田>第二週だと出張と重なります。第三週はどうでしょう。</v>\n\n4\n00:01:05.000 --> 00:01:09.000\n<v 高野>……うーん、第三週は会場が取れるかどうか。</v>\n\n5\n00:01:11.000 --> 00:01:17.000\n<v 田村>会場は先に押さえてから決める手もありますが。</v>\n\n6\n00:03:17.000 --> 00:03:22.000\n<v 岡田>すみません、考えていました。そもそも、全体会議の目的から確認しませんか。</v>\n\n7\n00:03:25.000 --> 00:03:31.000\n<v 高野>目的は上期の振り返りと下期の方針共有です。それは変わりません。</v>\n\n8\n00:03:33.000 --> 00:03:37.000\n<v 田村>では日程は、やはり第一週か第三週かですね。</v>\n\n9\n00:04:52.000 --> 00:04:58.000\n<v 岡田>……どちらでも私は大丈夫です。皆さんの都合で決めてください。</v>\n\n10\n00:05:00.000 --> 00:05:05.000\n<v 高野>それだと決まらないので、今日は候補を二つに絞って持ち帰りましょう。</v>\n\n11\n00:05:06.000 --> 00:05:09.000\n<v 田村>分かりました。</v>\n\n12\n00:05:10.000 --> 00:05:14.000\n<v 岡田>来週の同じ時間に、続きをやります。</v>\n";
+var VTT_SUPPORT = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n<v 佐藤>お電話ありがとうございます。サポート担当の佐藤です。</v>\n\n2\n00:00:06.000 --> 00:00:12.000\n<v 村上>あの、昨日届いた炊飯器なんですが、電源が入らなくて。</v>\n\n3\n00:00:13.000 --> 00:00:18.000\n<v 佐藤>ご不便をおかけし申し訳ございません。型番をお伺いできますか。</v>\n\n4\n00:00:20.000 --> 00:00:24.000\n<v 村上>ええと、底に書いてありますね。RC-10です。</v>\n\n5\n00:00:25.000 --> 00:00:31.000\n<v 佐藤>ありがとうございます。在庫と保証の状況を確認しますので、少々お待ちください。</v>\n\n6\n00:01:06.000 --> 00:01:13.000\n<v 佐藤>お待たせしました。保証期間内ですので、無償で交換できます。明日、集荷に伺います。</v>\n\n7\n00:01:14.000 --> 00:01:18.000\n<v 村上>助かります。箱は取ってあります。</v>\n\n8\n00:01:19.000 --> 00:01:25.000\n<v 佐藤>では元の箱に入れておいてください。伝票はドライバーが持参します。</v>\n\n9\n00:01:26.000 --> 00:01:29.000\n<v 村上>分かりました。ありがとうございます。</v>\n\n10\n00:01:30.000 --> 00:01:35.000\n<v 佐藤>新しいものは明後日に届きます。ほかにご不明な点はありますか。</v>\n\n11\n00:01:36.000 --> 00:01:39.000\n<v 村上>いえ、大丈夫です。ありがとうございました。</v>\n";
+var VTT_INTERVIEW = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n<v 中村>本日はお越しいただきありがとうございます。まず自己紹介をお願いします。</v>\n\n2\n00:00:06.000 --> 00:00:14.000\n<v 林>林と申します。前職では小売店の在庫管理を5年担当しました。数字を扱う仕事が好きで、毎月の棚卸しを担当していました。</v>\n\n3\n00:00:15.000 --> 00:00:20.000\n<v 小林>当社に応募した理由を教えてください。</v>\n\n4\n00:00:40.000 --> 00:00:47.000\n<v 林>御社の、現場の声を聞いて道具を作る姿勢に惹かれました。自分の経験が活きると感じたからです。</v>\n\n5\n00:00:48.000 --> 00:00:53.000\n<v 中村>長所と短所を一つずつ挙げるとしたら。</v>\n\n6\n00:00:54.000 --> 00:01:01.000\n<v 林>長所は段取りを考えることです。短所は、考えすぎて初動が遅くなることがあります。</v>\n\n7\n00:01:02.000 --> 00:01:06.000\n<v 小林>その短所には、どう対処していますか。</v>\n\n8\n00:01:07.000 --> 00:01:13.000\n<v 林>まず小さく始めて、途中で直すようにしています。最近は意識して早く手を動かします。</v>\n\n9\n00:01:14.000 --> 00:01:18.000\n<v 中村>ありがとうございます。何か質問はありますか。</v>\n\n10\n00:01:19.000 --> 00:01:24.000\n<v 林>配属先のチームの人数と、一日の流れを教えていただけますか。</v>\n";
+var VTT_DINNER = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:04.000\n<v サチコ>今夜の夕飯、何がいい？ 冷蔵庫に鶏肉とキャベツがあるよ。</v>\n\n2\n00:00:05.000 --> 00:00:08.000\n<v ユイ>カレーがいい！ 昨日の残りじゃないやつ。</v>\n\n3\n00:00:09.000 --> 00:00:13.000\n<v ケンジ>カレーは先週も食べたぞ。鍋はどうだ。</v>\n\n4\n00:00:14.000 --> 00:00:18.000\n<v サチコ>鍋の材料は白菜がないなあ。買いに行く？</v>\n\n5\n00:00:19.000 --> 00:00:22.000\n<v ユイ>寒いから鍋がいい。カレーは明日。</v>\n\n6\n00:01:02.000 --> 00:01:07.000\n<v ケンジ>冷蔵庫を見てきた。白菜は奥に半分あった。あと豆腐もある。</v>\n\n7\n00:01:08.000 --> 00:01:12.000\n<v サチコ>じゃあ今夜は鍋で決まり。締めはうどんね。</v>\n\n8\n00:01:13.000 --> 00:01:15.000\n<v ユイ>やった！</v>\n\n9\n00:01:16.000 --> 00:01:20.000\n<v ケンジ>味は味噌と醤油、どっちにする。</v>\n\n10\n00:01:21.000 --> 00:01:24.000\n<v サチコ>今日は味噌で。ユイ、テーブルを拭いておいて。</v>\n\n11\n00:01:25.000 --> 00:01:27.000\n<v ユイ>はーい。</v>\n";
+var VTT_HOSPITAL = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:04.000\n<v 受付>おはようございます。予約のお名前をお願いします。</v>\n\n2\n00:00:05.000 --> 00:00:09.000\n<v 大田>大田です。10時の予約です。保険証を忘れてしまって。</v>\n\n3\n00:00:10.000 --> 00:00:15.000\n<v 受付>大丈夫です。本日は自費でお預かりし、次回お持ちいただければ精算します。</v>\n\n4\n00:00:16.000 --> 00:00:19.000\n<v 大田>助かります。今日は膝の診察です。</v>\n\n5\n00:00:20.000 --> 00:00:26.000\n<v 受付>少々お待ちください。予約の空きと診察の順番を確認します。</v>\n\n6\n00:00:56.000 --> 00:01:02.000\n<v 受付>お待たせしました。10時20分ごろのご案内になります。問診票の記入をお願いします。</v>\n\n7\n00:01:03.000 --> 00:01:06.000\n<v 大田>分かりました。ペンはありますか。</v>\n\n8\n00:01:07.000 --> 00:01:10.000\n<v 受付>こちらをお使いください。書き終わったら受付にお戻しください。</v>\n\n9\n00:01:11.000 --> 00:01:13.000\n<v 大田>ありがとうございます。</v>\n\n10\n00:01:14.000 --> 00:01:18.000\n<v 受付>椅子にかけてお待ちください。お名前をお呼びします。</v>\n";
+var VTT_MOVING = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n<v 石川>お電話ありがとうございます。引越の石川運送です。</v>\n\n2\n00:00:06.000 --> 00:00:11.000\n<v 森>来月の15日に、2LDKから一軒家へ引っ越したいのですが。</v>\n\n3\n00:00:12.000 --> 00:00:17.000\n<v 石川>ありがとうございます。お荷物の量をお伺いします。大型の家具はありますか。</v>\n\n4\n00:00:18.000 --> 00:00:24.000\n<v 森>冷蔵庫と洗濯機、ベッドが2つ、本棚が3つです。段ボールは40箱くらいかと。</v>\n\n5\n00:00:25.000 --> 00:00:31.000\n<v 石川>承知しました。2トン車1台と作業員3名で足りる見込みです。トラックの空きを確認します。</v>\n\n6\n00:00:56.000 --> 00:01:03.000\n<v 石川>お待たせしました。15日は午前便が空いています。お見積もりは税込みで12万8千円です。</v>\n\n7\n00:01:04.000 --> 00:01:08.000\n<v 森>思ったより高いですね。平日だと安くなりますか。</v>\n\n8\n00:01:09.000 --> 00:01:15.000\n<v 石川>13日の木曜日でしたら、税込み10万5千円になります。午後便ならさらに5千円お安くできます。</v>\n\n9\n00:01:16.000 --> 00:01:20.000\n<v 森>午後便でお願いしたいです。段ボールはいただけますか。</v>\n\n10\n00:01:21.000 --> 00:01:26.000\n<v 石川>20箱まで無料でお届けします。追加は1箱110円です。</v>\n\n11\n00:01:27.000 --> 00:01:30.000\n<v 森>では13日の午後便で予約します。</v>\n\n12\n00:01:31.000 --> 00:01:36.000\n<v 石川>ありがとうございます。明日、確認のお電話をいたします。</v>\n";
+var VTT_FOLKTALE = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:07.000\n<v 語り手>むかしむかし、山のふもとの村に、炭焼きのおじいさんとおばあさんが住んでいました。</v>\n\n2\n00:00:08.000 --> 00:00:13.000\n<v 爺>ばあさん、今日は山で不思議なことがあったぞ。</v>\n\n3\n00:00:14.000 --> 00:00:17.000\n<v 婆>まあ、何があったのさ。</v>\n\n4\n00:00:18.000 --> 00:00:25.000\n<v 爺>罠にかかった子狐を助けてやったら、振り返って三度頭を下げたんだ。</v>\n\n5\n00:00:26.000 --> 00:00:32.000\n<v 語り手>その夜のことでした。戸をとんとんと叩く音がしました。</v>\n\n6\n00:01:02.000 --> 00:01:06.000\n<v 婆>……こんな夜更けに、誰じゃろう。</v>\n\n7\n00:01:07.000 --> 00:01:11.000\n<v 爺>開けてみよう。寒かろうて。</v>\n\n8\n00:01:12.000 --> 00:01:19.000\n<v 語り手>戸の外には、小さな女の子が立っていました。雪まみれで、震えていました。</v>\n\n9\n00:01:20.000 --> 00:01:25.000\n<v 婆>まあまあ、早く入りなさい。囲炉裏にあたりなさい。</v>\n\n10\n00:01:26.000 --> 00:01:31.000\n<v 爺>名前はなんと言うんだい。</v>\n\n11\n00:01:32.000 --> 00:01:40.000\n<v 語り手>女の子は『こん』とだけ言って、にっこり笑いました。それから、三人の暮らしが始まりました。</v>\n\n12\n00:01:42.000 --> 00:01:47.000\n<v 語り手>つづきはまた明日。おやすみなさい。</v>\n";
+var VTT_DETECTIVE = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n<v 白井>先生、昨夜の倉庫の鍵は内側から掛かっていました。密室です。</v>\n\n2\n00:00:06.000 --> 00:00:11.000\n<v 黒田>窓はどうだった。雨戸と鍵の状態は。</v>\n\n3\n00:00:12.000 --> 00:00:17.000\n<v 白井>窓の鍵も掛かっていました。でも、換気口の網が外れかけていて。</v>\n\n4\n00:00:18.000 --> 00:00:24.000\n<v 黒田>換気口の大きさは。人一人が通れる幅ではないはずだ。</v>\n\n5\n00:00:25.000 --> 00:00:29.000\n<v 白井>30センチほどです。大人は無理ですね。</v>\n\n6\n00:01:29.000 --> 00:01:34.000\n<v 黒田>……いや、通すのは人ではない。紐だ。鍵は紐で外から掛けられる。</v>\n\n7\n00:01:35.000 --> 00:01:39.000\n<v 白井>紐ですか。どうやって。</v>\n\n8\n00:01:40.000 --> 00:01:47.000\n<v 黒田>鍵のつまみに紐を掛け、換気口から引く。最後に紐を引けば、証拠は外に残らない。</v>\n\n9\n00:01:48.000 --> 00:01:53.000\n<v 白井>では犯人は、倉庫の裏手に回れた人物ということですね。</v>\n\n10\n00:01:54.000 --> 00:02:00.000\n<v 黒田>そのとおり。裏手の足跡は、雨で消える前に写真に収めたか。</v>\n\n11\n00:02:01.000 --> 00:02:04.000\n<v 白井>はい、全部撮ってあります。</v>\n";
+
 var DATASETS = {
   standup: { label:"朝のスタンドアップ", cues: parseVTT(VTT_STANDUP),
              note:"朝のスタンドアップ：4人、10発話。画面共有を待つ25秒の間が1つあります。" },
   family: { label:"家族のビデオ通話", cues: parseVTT(VTT_FAMILY),
-            note:"家族のビデオ通話：3人、11発話。お湯が沸いて席を外す1分5秒の間が1つあります。" }
+            note:"家族のビデオ通話：3人、11発話。お湯が沸いて席を外す1分5秒の間が1つあります。" },
+  undecided: { label:"決まらない会議", cues: parseVTT(VTT_UNDECIDED),
+               note:"決まらない会議：3人、12発話。45秒／2分／75秒の沈黙が3つあり、結論は持ち越しになります。" },
+  support: { label:"電話の問い合わせ対応", cues: parseVTT(VTT_SUPPORT),
+             note:"電話の問い合わせ対応：2人、11発話。確認のため35秒お待ちいただく間が1つあります。" },
+  interview: { label:"面接の自己紹介", cues: parseVTT(VTT_INTERVIEW),
+               note:"面接の自己紹介：3人、10発話。難しい質問に考える20秒の間が1つあります。" },
+  dinner: { label:"夕飯の献立会議", cues: parseVTT(VTT_DINNER),
+            note:"夕飯の献立会議：3人、11発話。冷蔵庫を確認しに行く40秒の間が1つあります。" },
+  hospital: { label:"病院の受付", cues: parseVTT(VTT_HOSPITAL),
+              note:"病院の受付：2人、10発話。順番を確認する30秒の間が1つあります。" },
+  moving: { label:"引っ越しの見積もり電話", cues: parseVTT(VTT_MOVING),
+            note:"引っ越しの見積もり電話：2人、12発話。見積もりは12万8千円と10万5千円。トラックの空きを確認する25秒の間が1つあります。" },
+  folktale: { label:"昔話の語り", cues: parseVTT(VTT_FOLKTALE),
+              note:"昔話の語り：3人、12発話。戸を叩く音のあとに30秒の間が1つあります。" },
+  detective: { label:"探偵と助手の推理", cues: parseVTT(VTT_DETECTIVE),
+               note:"探偵と助手の推理：2人、11発話。探偵が考え込む60秒の沈黙が1つあります。" }
 };
 /* ============ 再生スケジュール（圧縮） ============
    表示時間は「文字数」で決める：0.4秒 ＋ 1文字あたり0.018秒、下限0.5秒・上限3.0秒。
@@ -387,9 +433,8 @@ function loadData(key){
     (gaps.length ? gaps.map(gapLabel).join("、") : "なし") +
     "／全 " + fmt(cur.total) + "）。再生は圧縮していますが、間は飛ばさず印で見せます。再生の全長は約 " +
     Math.round(cur.totalPlay) + " 秒です。";
-  document.querySelectorAll("[data-data-btn]").forEach(function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-data-btn")===key ? "true" : "false");
-  });
+  var dsel = document.getElementById("dataSel");
+  if (dsel && dsel.value !== key) dsel.value = key;
   reset();
 }
 
@@ -481,9 +526,8 @@ document.getElementById("styleBar").addEventListener("click", function(e){
   var b = e.target.closest("[data-style-btn]");
   if (b) setStyle(b.getAttribute("data-style-btn"));
 });
-document.getElementById("dataBar").addEventListener("click", function(e){
-  var b = e.target.closest("[data-data-btn]");
-  if (b && b.getAttribute("data-data-btn") !== cur.key) loadData(b.getAttribute("data-data-btn"));
+document.getElementById("dataSel").addEventListener("change", function(e){
+  if (e.target.value !== cur.key) loadData(e.target.value);
 });
 
 var timer = null, stepIdx = 0, playing = false;
@@ -556,10 +600,12 @@ window.__proto = {
 (function(){
   var ta = document.getElementById("pgText");
   var msg = document.getElementById("pgMsg");
-  var VTTS = { standup: VTT_STANDUP, family: VTT_FAMILY };
-  document.getElementById("dataBar").addEventListener("click", function(e){
-    var b = e.target.closest("[data-data-btn]"); if (!b) return;
-    var k = b.getAttribute("data-data-btn");
+  var VTTS = { standup: VTT_STANDUP, undecided: VTT_UNDECIDED, support: VTT_SUPPORT,
+    interview: VTT_INTERVIEW, family: VTT_FAMILY, dinner: VTT_DINNER,
+    hospital: VTT_HOSPITAL, moving: VTT_MOVING, folktale: VTT_FOLKTALE,
+    detective: VTT_DETECTIVE };
+  document.getElementById("dataSel").addEventListener("change", function(e){
+    var k = e.target.value;
     if (VTTS[k]) { ta.value = VTTS[k]; msg.textContent = ""; }
   });
   document.getElementById("pgLoad").addEventListener("click", function(){
@@ -567,13 +613,14 @@ window.__proto = {
     if (!cues.length){ msg.textContent = "読み取れる発話がありませんでした。WebVTT の時刻行（-->）があるか見てください。"; return; }
     DATASETS.custom = { label:"自分の文", cues: cues,
       note:"自分の文：" + cues.length + "発話を読みました。" };
-    if (!document.querySelector('[data-data-btn="custom"]')) {
-      var btn = document.createElement("button");
-      btn.setAttribute("data-data-btn", "custom");
-      btn.setAttribute("aria-pressed", "false");
-      btn.textContent = "自分の文";
-      document.getElementById("dataBar").appendChild(btn);
+    var dsel = document.getElementById("dataSel");
+    if (!dsel.querySelector('option[value="custom"]')) {
+      var opt = document.createElement("option");
+      opt.value = "custom";
+      opt.textContent = "自分の文";
+      dsel.appendChild(opt);
     }
+    dsel.value = "custom";
     msg.textContent = "";
     loadData("custom");
     play();

@@ -46,7 +46,7 @@ More pages on the same player:
   pick a bundled transcript, or paste your own WebVTT and watch it play back.
   Pasted text is read inside your browser only; nothing is uploaded
 
-- Two datasets, switchable: a short meeting and a long meeting
+- The samples form a small library of ten genres — work, everyday life and stories — picked from one dropdown; every conversation keeps its silences
 - Six balloon styles, switchable during playback: speech, thought, shout,
   whisper, narration, electronic
 - The styles are assembled only from generic balloon parts (a rounded body
