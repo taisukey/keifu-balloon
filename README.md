@@ -45,6 +45,9 @@ More pages on the same player:
 - [Playground](https://taisukey.github.io/keifu-balloon/playground.en.html) —
   pick a bundled transcript, or paste your own WebVTT and watch it play back.
   Pasted text is read inside your browser only; nothing is uploaded
+- [Embed edition](https://taisukey.github.io/keifu-balloon/embed.html) —
+  a chrome-free player for embedding in Notion / Obsidian; your own converted
+  transcript can ride in the URL hash (see `EMBED.md`)
 
 - The samples form a small library of ten genres — work, everyday life and stories — picked from one dropdown; every conversation keeps its silences
 - Six balloon styles, switchable during playback: speech, thought, shout,

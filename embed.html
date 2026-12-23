@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keifu-balloon embed — 吹き出し再生（埋め込み版）</title>
+<style>
+  :root{ --ink:#151516; --paper:#f7f7f8; --card:#ffffff; --onink:#f7f7f8;
+         --muted:#6b6b70; --line:#d8d8dc; --accent:#d97706; }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#f0f0f2; --paper:#17181a; --card:#232428; --onink:#17181a;
+           --muted:#9a9aa0; --line:#3a3b40; --accent:#e8a100; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;}
+  .wrap{padding:10px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;
+         padding:16px 12px;min-height:300px;max-height:68vh;overflow-y:auto}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.6;margin:8px 2px 0}
+  .note.warn{color:var(--accent)}
+  .row{display:flex;margin:0 0 12px;opacity:0;transform:translateY(8px);
+       transition:opacity .45s ease,transform .45s ease}
+  .row.show{opacity:1;transform:none}
+  /* 舞台の管理：直近8件より前は薄くして残す（消さない） */
+  .row.aged{opacity:.32}
+  .gapmark.aged{opacity:.32}
+  .row.right{justify-content:flex-end}
+  .row.center{justify-content:center}
+  .bubble{max-width:78%;padding:9px 13px 10px;position:relative;
+          background:var(--card);border:1.5px solid var(--ink);line-height:1.55;font-size:14.5px}
+  .row.right .bubble{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+  .bubble .who{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;font-weight:600}
+  .row.right .bubble .who{color:var(--muted)}
+  /* [不明] はどのスタイルでも破線＋アクセント色で読める事を保つ */
+  .bubble.unknown{border:2px dashed var(--accent)!important;background:var(--card)!important;color:var(--ink)!important}
+  .bubble.unknown .who{color:var(--accent)!important}
+  .gapmark{display:flex;align-items:center;gap:10px;margin:14px 6px;color:var(--muted);
+           font-size:12.5px;opacity:0;transition:opacity .4s ease}
+  .gapmark.show{opacity:1}
+  .gapmark::before,.gapmark::after{content:"";flex:1;border-top:1.5px dashed var(--muted)}
+  .gapmark b{color:var(--accent);font-weight:700}
+  .bar{display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
+  button{font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;
+         border:1.5px solid var(--ink);background:var(--ink);color:var(--onink)}
+  button.ghost{background:transparent;color:var(--ink)}
+  .styles{display:flex;gap:6px;align-items:center;margin:8px 0 0;flex-wrap:wrap}
+  .styles .lab{font-size:12px;color:var(--muted);margin-right:2px}
+  .styles button{background:transparent;color:var(--ink);font-size:12px;padding:4px 11px}
+  .styles button[aria-pressed="true"]{background:var(--ink);color:var(--onink)}
+  .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+  .track{height:6px;background:var(--line);border-radius:3px;position:relative;margin-top:8px}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0%}
+  .track .gapseg{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--accent) 0 4px,transparent 4px 8px);
+                 border-radius:3px}
+
+  /* ============ 吹き出しスタイル（文法の部品だけ：特定作品の顔は真似ない） ============ */
+  /* speech: 標準の丸み＋しっぽ */
+  .stage[data-style="speech"] .bubble{border-radius:14px}
+  .stage[data-style="speech"] .bubble::after{content:"";position:absolute;bottom:-7px;left:22px;
+    width:12px;height:12px;background:inherit;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
+    transform:rotate(45deg) skew(12deg,12deg)}
+  .stage[data-style="speech"] .row.right .bubble::after{left:auto;right:22px}
+  .stage[data-style="speech"] .row.center .bubble::after{display:none}
+  .stage[data-style="speech"] .bubble.unknown::after{display:none}
+  /* thought: 雲形（楕円）＋点のしっぽ。横に広がり過ぎないよう幅を絞り、字は中央へ */
+  .stage[data-style="thought"] .bubble{border-radius:50%;max-width:64%;
+    padding:20px 28px 22px;text-align:center}
+  .stage[data-style="thought"] .bubble .who{text-align:center}
+  .stage[data-style="thought"] .bubble::before{content:"";position:absolute;bottom:-12px;left:30px;
+    width:9px;height:9px;border-radius:50%;background:inherit;border:1.5px solid var(--ink)}
+  .stage[data-style="thought"] .bubble::after{content:"";position:absolute;bottom:-22px;left:22px;
+    width:5px;height:5px;border-radius:50%;background:inherit;border:1.5px solid var(--ink)}
+  .stage[data-style="thought"] .row.right .bubble::before{left:auto;right:30px}
+  .stage[data-style="thought"] .row.right .bubble::after{left:auto;right:22px}
+  .stage[data-style="thought"] .row{margin-bottom:26px}
+  .stage[data-style="thought"] .bubble.unknown::before,.stage[data-style="thought"] .bubble.unknown::after{display:none}
+  /* shout: 破裂形。形は SVG の polygon（実ストローク）で字の下に敷く。
+     形は実寸pxから生成し、谷の深さは 12px 一定（JS 側 burstPoints）。
+     余白（縦36px・横50px）がそれを上回る＝字は常に安全域の中に収まる */
+  .stage[data-style="shout"] .bubble{border:none;background:transparent!important;
+    padding:36px 50px 38px;max-width:88%;isolation:isolate}
+  .stage[data-style="shout"] .row.right .bubble{color:var(--onink)}
+  /* whisper: 破線＋小さめ＋静かな色 */
+  .stage[data-style="whisper"] .bubble{border:1.5px dashed var(--muted);border-radius:14px;
+    color:var(--muted);font-size:13px;background:var(--card)}
+  .stage[data-style="whisper"] .row.right .bubble{background:var(--card);color:var(--muted);border-color:var(--muted)}
+  .stage[data-style="whisper"] .row.right .bubble .who{color:var(--muted)}
+  /* narration: 四角・しっぽなし（二重線で「箱」らしく） */
+  .stage[data-style="narration"] .bubble{border-radius:0;border:1.5px solid var(--ink);
+    outline:1px solid var(--ink);outline-offset:3px}
+  .stage[data-style="narration"] .row.right .bubble{background:var(--card);color:var(--ink)}
+  .stage[data-style="narration"] .row.right .bubble .who{color:var(--muted)}
+  /* electronic: 角を落とした多角形＋等幅文字。形は shout と同じく SVG（実ストローク） */
+  .stage[data-style="electronic"] .bubble{border:none;background:transparent!important;
+    font-family:ui-monospace,Menlo,monospace;
+    font-size:13.5px;letter-spacing:.02em;padding:14px 20px 15px;isolation:isolate}
+  .stage[data-style="electronic"] .row.right .bubble{color:var(--onink)}
+  /* SVG 吹き出し形（shout／electronic 共通の下地） */
+  .bubsvg{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:-1;overflow:visible}
+  .bubsvg .shape{fill:var(--card);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+  .row.right .bubsvg .shape{fill:var(--ink)}
+  .stage[data-style="shout"] .bubsvg{display:block}
+  .stage[data-style="shout"] .bubsvg .shape-elec{display:none}
+  .stage[data-style="electronic"] .bubsvg{display:block}
+  .stage[data-style="electronic"] .bubsvg .shape-burst{display:none}
+  .bubble.unknown .bubsvg{display:none!important}
+
+  @media (prefers-reduced-motion: reduce){
+    .row{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage" data-style="speech"></div>
+
+  <div class="bar">
+    <button id="playBtn">▶ 再生</button>
+    <button id="resetBtn" class="ghost">最初から</button>
+    <span class="clock" id="clock">00:00 / 00:00</span>
+  </div>
+  <div class="track" id="track"><div class="fill" id="fill"></div></div>
+
+  <div class="styles" id="styleBar" role="group" aria-label="吹き出しスタイル">
+    <span class="lab">スタイル：</span>
+    <button data-style-btn="speech" aria-pressed="true">発話</button>
+    <button data-style-btn="thought" aria-pressed="false">思考</button>
+    <button data-style-btn="shout" aria-pressed="false">叫び</button>
+    <button data-style-btn="whisper" aria-pressed="false">ささやき</button>
+    <button data-style-btn="narration" aria-pressed="false">ナレーション</button>
+    <button data-style-btn="electronic" aria-pressed="false">電波</button>
+  </div>
+
+  <div class="styles" id="dataBar" role="group" aria-label="データ切替">
+    <span class="lab">データ：</span>
+    <button data-data-btn="short" aria-pressed="true">短い会議</button>
+    <button data-data-btn="long" aria-pressed="false">長い会議</button>
+    <button data-data-btn="whisper" aria-pressed="false">音声起こし</button>
+  </div>
+
+  <p class="note" id="dataNote"></p>
+</div>
+
+<script>
+"use strict";
+/* ============ 短い会議：見本 VTT（keifu-mcp examples/sample-meeting.vtt と同じ架空データ） ============ */
+var VTT = [
+"WEBVTT","",
+"1","00:00:01.000 --> 00:00:05.000","<v Aoki>Let us start with the delivery schedule for the spring parts order.</v>","",
+"2","00:00:06.000 --> 00:00:11.000","<v Bennet>The pistons arrive on the twelfth, the crankshafts a week later.</v>","",
+"3","00:00:12.000 --> 00:00:18.000","<v Carla>Then the assembly bench is free from the fifteenth onward.</v>","",
+"4","00:00:19.000 --> 00:00:24.000","<v Aoki>Good. Let us check the warehouse count before we commit.</v>","",
+"5","00:05:24.000 --> 00:05:30.000","Sorry, the call dropped on my side for a while.","",
+"6","00:05:31.000 --> 00:05:37.000","<v Bennet>No problem. The count came back while you were away: all present.</v>",""
+].join("\n");
+
+function parseTime(s){
+  if (typeof s === "number") return s;
+  var main = String(s).split(".")[0];
+  var frac = String(s).indexOf(".")>=0 ? parseFloat("0."+String(s).split(".")[1]) : 0;
+  var parts = main.split(":");
+  var v = 0;
+  for (var i=0;i<parts.length;i++) v = v*60 + parseInt(parts[i],10);
+  return v + frac;
+}
+function parseVTT(text){
+  var blocks = text.replace(/\r/g,"").split(/\n\n+/), out = [];
+  blocks.forEach(function(b){
+    var lines = b.split("\n").filter(function(x){return x.trim()!=="";});
+    var ti = -1;
+    for (var i=0;i<lines.length;i++) if (lines[i].indexOf("-->")>=0){ ti=i; break; }
+    if (ti<0) return;
+    var parts = lines[ti].split("-->");
+    var start = parseTime(parts[0].trim()), end = parseTime(parts[1].trim().split(" ")[0]);
+    var body = lines.slice(ti+1).join(" ");
+    var speaker = null;
+    var m = body.match(/<v\s+([^>]+)>([\s\S]*?)<\/v>/);
+    if (m){ speaker = m[1]; body = m[2]; }
+    out.push({start:start, end:end, speaker:speaker, text:body.trim()});
+  });
+  return out;
+}
+var LONG_TURNS = [
+["佐藤",0,8,"では、定例を始めます。今日は配送ドック改修の進捗確認と、来週の立入検査に向けた宿題の整理が中心です。"],
+["高橋",2,2,"はい。"],
+["伊藤",1,3,"お願いします。"],
+["渡辺",2,22,"現況を報告します。ドック側の基礎工事は先週金曜に完了し、検査も一回で通りました。シャッターの部材は月曜に入荷済みで、取付は水曜から金曜の三日間を見ています。一方で、搬入路の舗装は雨の影響で二日遅れており、養生期間を考えると当初の計画より三日ほど後ろ倒しになります。警備室の移設については、配線工事の業者が来週しか空いておらず、こちらも調整中です。資材置き場の仮設フェンスは設置済みで、通行証の発行も昨日までに全員分そろっています。全体としては、月末の引き渡し目標に対して予備日が二日残っている計算で、致命的な遅れではありませんが、これ以上の天候悪化があると厳しくなります。"],
+["佐藤",3,6,"ありがとう。搬入口のシャッター工事は予定どおりですか。"],
+["渡辺",2,5,"はい、来週火曜に完了予定です。"],
+["高橋",40,14,"すみません、少し遅れました。フォークリフトの点検記録を確認したのですが、先月分のサイン漏れが二件ありました。"],
+["伊藤",1,2,"了解です。"],
+["渡辺",1,3,"助かります。"],
+["佐藤",2,5,"サイン漏れは誰の分ですか。"],
+["高橋",1,8,"夜勤の担当者分です。本人に今日中に確認してもらいます。"],
+["佐藤",180,7,"休憩を挟みました。再開します。次は立入検査の立会い範囲です。伊藤さん、お願いします。"],
+["伊藤",2,26,"検査の立会い範囲について説明します。今回の立入検査では、まず搬入口まわりの安全設備、具体的にはインターホン、非常停止ボタン、誘導灯の三点が重点的に見られます。次に、シャッターの開閉動作と障害物センサーの反応が実際に動かして確認されます。書類側では、点検記録の原本と、工事中の写真記録、それと警備室移設に伴う配線図の最新版が必要です。写真記録については、先月分の一部に日付の入っていないものが混ざっているので、検査までに撮り直すか、撮影日時を証明できる形で補足資料を付ける必要があります。当日は私と渡辺さんで対応し、佐藤さんには全体の進行をお願いしたいと考えています。質疑はその場で答えられる範囲で答え、持ち帰りになった項目は翌営業日までに回答する段取りです。"],
+["渡辺",2,3,"なるほど。"],
+["佐藤",1,4,"質問はありますか。"],
+[null,2,6,"その件は先週の資料の三ページ目に載っています。"],
+["高橋",1,2,"はい。"],
+["佐藤",1,3,"では次に進みます。"],
+["渡辺",1,2,"一点だけ。"],
+["佐藤",1,2,"どうぞ。"],
+["渡辺",1,6,"警備室の鍵の受け渡しは当日で良いですか。"],
+["伊藤",1,4,"当日で大丈夫です。"],
+["佐藤",720,7,"お待たせしました。先方の担当者が到着したので、最後の確認に入ります。"],
+["高橋",2,12,"先方からは、引き渡し日の候補を二つ出してほしいと依頼がありました。"],
+["渡辺",2,18,"候補日は、予備日を残すなら二十六日と二十八日が現実的だと思います。二十六日は舗装の養生明け直後なので、余裕を見るなら二十八日が無難です。"],
+["佐藤",2,5,"では両方出しましょう。"],
+[null,3,6,"二十八日だと警備の手配が間に合うか微妙です。"],
+["伊藤",1,6,"警備会社には今日中に確認します。"],
+["高橋",2,3,"お願いします。"],
+["佐藤",2,9,"他に懸念はありますか。なければ次回日程を決めます。"],
+["渡辺",1,6,"次回は検査の前日が良いと思います。"],
+["伊藤",1,3,"賛成です。"],
+["高橋",1,3,"私も大丈夫です。"],
+["佐藤",2,6,"では前日の午前十時からで確定します。"],
+["渡辺",2,5,"資料は前々日までに共有します。"],
+["佐藤",1,4,"ありがとうございます。"],
+["伊藤",2,7,"写真の撮り直しは私が担当します。"],
+["高橋",1,5,"点検記録のサインも今日中に揃えます。"],
+["渡辺",2,3,"了解です。"],
+["佐藤",2,6,"では、本日は以上です。お疲れさまでした。"]
+];
+function buildLong(){
+  var out = [], t = 0;
+  LONG_TURNS.forEach(function(r){
+    t += r[1];
+    var start = t; t += r[2];
+    out.push({start:start, end:t, speaker:r[0], text:r[3]});
+  });
+  return out;
+}
+var WHISPER_CUES = [{"start": 0.0, "end": 4.84, "speaker": "田中", "text": "おはようございます では来週の出荷スケジュールの確認を始めます"}, {"start": 5.0, "end": 6.92, "speaker": "鈴木", "text": "おはようございます"}, {"start": 8.96, "end": 9.38, "speaker": "佐藤", "text": "お願いします"}, {"start": 9.54, "end": 13.52, "speaker": "田中", "text": "まず鈴木さんから財庫の状況を教えてください"}, {"start": 14.44, "end": 38.98, "speaker": "鈴木", "text": "はいビストンの財庫は先週の時点で320個ありましたが今週の出荷で180個を使いましたので残りは140個ですクランクシャフトは来週の月曜日に入荷予定で数量は200本と聞いていますもし入荷が遅れる場合は組立ラインの日程をついたちずらす必要があります"}, {"start": 40.05, "end": 40.87, "speaker": "佐藤", "text": "了解です"}, {"start": 42.02, "end": 45.08, "speaker": "田中", "text": "ありがとうございます 次に検査の件です"}, {"start": 51.09, "end": 56.33, "speaker": "佐藤", "text": "検査については先鋒の担当者から金曜日に連絡がありました"}, {"start": 56.96, "end": 59.1, "speaker": "田中", "text": "何か問題がありましたか"}, {"start": 59.22, "end": 63.72, "speaker": "佐藤", "text": "いえ処理の形式を少し変えてほしいという依頼でした"}, {"start": 64.72, "end": 68.54, "speaker": "鈴木", "text": "承知しました様式は私の方で直しておきます"}, {"start": 69.46, "end": 75.36, "speaker": "田中", "text": "では今日の確認は以上です 次回は水曜日の午前10時に集まりましょう"}, {"start": 75.58, "end": 78.1, "speaker": "鈴木", "text": "はいよろしくお願いします"}, {"start": 78.95, "end": 80.37, "speaker": "佐藤", "text": "お疲れさまでした"}];
+
+var DATASETS = {
+  short: { label:"短い会議", cues: parseVTT(VTT),
+           note:"短い会議（架空）：3人、6発話、5分の間1つ、発言者不明1行。" },
+  long:  { label:"長い会議", cues: buildLong(),
+           note:"長い会議（架空）：4人、40発話。間は40秒／3分／12分の3つ、発言者不明2行。" },
+  whisper: { label:"音声起こし", cues: WHISPER_CUES,
+           note:"音声起こし（架空の台本を合成音声で読み、起こし直したもの）：3人、14発話、本物の6秒の沈黙あり。話者名は台本との時刻照合で付けた代替です。" }
+};
+
+/* ============ カスタムデータ（#data=<base64url JSON>） ============
+   受け付ける形は2つ：
+   A) keifu-mcp from_transcript の答え、またはその data 本体
+      { "data": { "nodes": [ {kind:"utterance", group:"話者",
+        meta:{start:"00:00:01.000", end:"00:00:05.000", quote:"本文"}} ] } }
+      （data の無い {nodes:[...]} でもよい。話者が無い発話は [不明] として残す）
+   B) 発話の配列そのもの
+      [ {"start":1, "end":5, "speaker":"A", "text":"本文"}, ... ]（秒数） */
+function b64urlDecode(s){
+  var b64 = s.replace(/-/g,"+").replace(/_/g,"/");
+  while (b64.length % 4) b64 += "=";
+  var bin = atob(b64);
+  var bytes = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+function cuesFromCustom(obj){
+  var cues = null;
+  if (Array.isArray(obj)){
+    cues = obj.map(function(u){
+      return { start: parseTime(u.start), end: parseTime(u.end),
+               speaker: (u.speaker && u.speaker !== "[不明]") ? u.speaker : null,
+               text: String(u.text == null ? "" : u.text) };
+    });
+  } else {
+    var data = obj.data || obj;
+    if (!data || !Array.isArray(data.nodes)) return null;
+    cues = data.nodes.filter(function(n){ return n.kind === "utterance"; }).map(function(n){
+      var meta = n.meta || {};
+      var sp = n.group || null;
+      if (sp === "[不明]") sp = null;
+      return { start: parseTime(meta.start), end: parseTime(meta.end),
+               speaker: sp, text: String(meta.quote == null ? "" : meta.quote) };
+    });
+  }
+  if (!cues || !cues.length) return null;
+  for (var i=0;i<cues.length;i++){
+    if (!isFinite(cues[i].start) || !isFinite(cues[i].end) || cues[i].end < cues[i].start) return null;
+  }
+  cues.sort(function(a,b){ return a.start - b.start; });
+  return cues;
+}
+function readHashData(){
+  var m = (location.hash || "").match(/(?:^#|&)data=([^&]+)/);
+  if (!m) return { kind:"none" };
+  try {
+    var cues = cuesFromCustom(JSON.parse(b64urlDecode(decodeURIComponent(m[1]))));
+    if (cues) return { kind:"ok", cues:cues };
+  } catch (e) { /* fall through */ }
+  return { kind:"bad" };
+}
+
+/* ============ 再生スケジュール（圧縮） ============
+   表示時間は「文字数」で決める：0.4秒 ＋ 1文字あたり0.018秒、下限0.5秒・上限3.0秒。
+   間：3秒以下は 0.3 秒の小休止、3秒超は「間の印」を出す（飛ばさない）。 */
+var GAP_LONG = 10, KEEP_FRESH = 8;
+function charDur(text){ return Math.min(3.0, Math.max(0.5, 0.4 + text.length * 0.018)); }
+function buildSteps(cues){
+  var steps = [];
+  cues.forEach(function(c, i){
+    if (i>0){
+      var g = c.start - cues[i-1].end;
+      if (g > 3) steps.push({type:"gap", gapSec:g, dur: g>GAP_LONG ? 1.5 : 0.7});
+      else steps.push({type:"gap", gapSec:g, dur:0.3});
+    }
+    steps.push({type:"cue", cue:c, dur:charDur(c.text)});
+  });
+  return steps;
+}
+
+var stage = document.getElementById("stage");
+var clockEl = document.getElementById("clock");
+var fillEl = document.getElementById("fill");
+var trackEl = document.getElementById("track");
+var dataNoteEl = document.getElementById("dataNote");
+
+var cur = null; /* {key, cues, steps, total, speakers, totalPlay} */
+function fmt(s){ var m=Math.floor(s/60), ss=Math.floor(s%60); return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss; }
+function gapLabel(gapSec){
+  if (gapSec >= 60){
+    var m = Math.floor(gapSec/60), s = Math.round(gapSec % 60);
+    return m + "分" + (s ? s + "秒" : "") + "の沈黙";
+  }
+  return Math.round(gapSec) + "秒の沈黙";
+}
+function loadCues(key, cues, note){
+  var speakers = [];
+  cues.forEach(function(c){ if (c.speaker && speakers.indexOf(c.speaker)<0) speakers.push(c.speaker); });
+  var steps = buildSteps(cues);
+  cur = { key:key, cues:cues, steps:steps, speakers:speakers,
+          total: cues.length ? cues[cues.length-1].end : 0,
+          totalPlay: steps.reduce(function(a,s){return a+s.dur;},0) };
+  trackEl.querySelectorAll(".gapseg").forEach(function(e){ e.remove(); });
+  cues.forEach(function(c, i){
+    if (i===0) return;
+    var g = c.start - cues[i-1].end;
+    if (g > 3 && cur.total > 0){
+      var seg = document.createElement("div");
+      seg.className = "gapseg";
+      seg.style.left = (cues[i-1].end/cur.total*100)+"%";
+      seg.style.width = (g/cur.total*100)+"%";
+      trackEl.insertBefore(seg, fillEl);
+    }
+  });
+  dataNoteEl.textContent = note;
+  dataNoteEl.classList.remove("warn");
+  document.querySelectorAll("[data-data-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-data-btn")===key ? "true" : "false");
+  });
+  reset();
+}
+function loadData(key){ var d = DATASETS[key]; loadCues(key, d.cues, d.note); }
+
+function sideOf(c){
+  if (!c.speaker) return "center";
+  var idx = cur.speakers.indexOf(c.speaker);
+  return idx % 2 === 1 ? "right" : "left";
+}
+/* shout（破裂形）／electronic（角落とし）の下地 SVG。実ストローク。
+   形は吹き出しの実寸（px）から生成し、トゲの谷の深さは 12px 一定に保つ。 */
+var BUBSVG = '<svg class="bubsvg" preserveAspectRatio="none" aria-hidden="true">'
+  + '<polygon class="shape shape-burst" points=""/>'
+  + '<polygon class="shape shape-elec" points=""/>'
+  + '</svg>';
+function burstPoints(w, h){
+  var D = 12, step = 46, pts = [];
+  function edge(x0,y0,x1,y1,nx,ny){
+    var len = Math.hypot(x1-x0, y1-y0), n = Math.max(2, Math.round(len/step));
+    for (var i=0;i<n;i++){
+      var t = i/n; pts.push((x0+(x1-x0)*t).toFixed(1) + "," + (y0+(y1-y0)*t).toFixed(1));
+      var tm = (i+0.5)/n; pts.push((x0+(x1-x0)*tm+nx*D).toFixed(1) + "," + (y0+(y1-y0)*tm+ny*D).toFixed(1));
+    }
+  }
+  edge(0,0,w,0,0,1); edge(w,0,w,h,-1,0); edge(w,h,0,h,0,-1); edge(0,h,0,0,1,0);
+  return pts.join(" ");
+}
+function elecPoints(w, h){
+  var C = 16;
+  return C+",0 "+w+",0 "+w+","+(h-C)+" "+(w-C)+","+h+" 0,"+h+" 0,"+C;
+}
+function shapeBubble(b){
+  var svg = b.querySelector(".bubsvg");
+  if (!svg) return;
+  var w = b.offsetWidth, h = b.offsetHeight;
+  if (!w || !h) return;
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.querySelector(".shape-burst").setAttribute("points", burstPoints(w, h));
+  svg.querySelector(".shape-elec").setAttribute("points", elecPoints(w, h));
+}
+function shapeAll(){ stage.querySelectorAll(".bubble").forEach(shapeBubble); }
+function ageOld(){
+  var kids = stage.children;
+  for (var i=0;i<kids.length;i++){
+    kids[i].classList.toggle("aged", i < kids.length - KEEP_FRESH);
+  }
+}
+function addBubble(c){
+  var row = document.createElement("div");
+  row.className = "row " + sideOf(c);
+  var b = document.createElement("div");
+  b.className = "bubble" + (c.speaker ? "" : " unknown");
+  b.insertAdjacentHTML("afterbegin", BUBSVG);
+  var who = document.createElement("span");
+  who.className = "who";
+  who.textContent = c.speaker ? c.speaker : "[不明]";
+  b.appendChild(who);
+  b.appendChild(document.createTextNode(c.text));
+  row.appendChild(b);
+  stage.appendChild(row);
+  shapeBubble(b);
+  ageOld();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ row.classList.add("show"); }); });
+  return row;
+}
+function addGapMark(gapSec){
+  var el = document.createElement("div");
+  el.className = "gapmark";
+  el.innerHTML = "間に <b>" + gapLabel(gapSec) + "</b>";
+  stage.appendChild(el);
+  ageOld();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("show"); }); });
+  return el;
+}
+
+var STYLES = ["speech","thought","shout","whisper","narration","electronic"];
+function setStyle(name){
+  if (STYLES.indexOf(name) < 0) name = "speech";
+  stage.setAttribute("data-style", name);
+  document.querySelectorAll("[data-style-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-style-btn")===name ? "true" : "false");
+  });
+  shapeAll();
+  stage.scrollTop = stage.scrollHeight;
+}
+window.addEventListener("resize", shapeAll);
+document.getElementById("styleBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-style-btn]");
+  if (b) setStyle(b.getAttribute("data-style-btn"));
+});
+document.getElementById("dataBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-data-btn]");
+  if (b && b.getAttribute("data-data-btn") !== cur.key) loadData(b.getAttribute("data-data-btn"));
+});
+
+var timer = null, stepIdx = 0, playing = false;
+var playBtn = document.getElementById("playBtn");
+function setBtn(){ playBtn.textContent = playing ? "❚❚ 止める" : (stepIdx>=cur.steps.length ? "↺ もう一度" : "▶ 再生"); }
+function advance(){
+  if (stepIdx >= cur.steps.length){ playing=false; setBtn(); return; }
+  var s = cur.steps[stepIdx++];
+  if (s.type === "cue"){ addBubble(s.cue); }
+  else if (s.gapSec > 3){ addGapMark(s.gapSec); }
+  var rt = (s.type==="cue") ? s.cue.end :
+    (stepIdx<cur.steps.length && cur.steps[stepIdx].cue ? cur.steps[stepIdx].cue.start : parseFloat(clockEl.dataset.rt||"0"));
+  clockEl.dataset.rt = rt;
+  clockEl.textContent = fmt(rt) + " / " + fmt(cur.total);
+  fillEl.style.width = (cur.total ? (rt/cur.total*100) : 0) + "%";
+  stage.scrollTop = stage.scrollHeight;
+  timer = setTimeout(advance, s.dur*1000);
+}
+function play(){
+  if (playing){ clearTimeout(timer); playing=false; setBtn(); return; }
+  if (stepIdx >= cur.steps.length) reset();
+  playing = true; setBtn(); advance();
+}
+function reset(){
+  clearTimeout(timer); playing=false; stepIdx=0;
+  stage.innerHTML=""; fillEl.style.width="0%";
+  clockEl.dataset.rt = 0;
+  clockEl.textContent = "00:00 / " + fmt(cur.total); setBtn();
+}
+playBtn.addEventListener("click", play);
+document.getElementById("resetBtn").addEventListener("click", reset);
+
+/* ============ 起動：?data= / ?style= と #data= を読む ============ */
+(function boot(){
+  var q = new URLSearchParams(location.search);
+  var hd = readHashData();
+  if (hd.kind === "ok"){
+    loadCues("custom", hd.cues, "カスタムデータ（URL ハッシュから読み込み）： " + hd.cues.length + "発話。");
+  } else {
+    var key = q.get("data");
+    if (!DATASETS[key]) key = "short";
+    loadData(key);
+    if (hd.kind === "bad"){
+      dataNoteEl.textContent = "渡されたデータ（#data=）を読み取れなかったため、見本データを表示しています。";
+      dataNoteEl.classList.add("warn");
+    }
+  }
+  var st = q.get("style");
+  if (st && STYLES.indexOf(st) >= 0) setStyle(st);
+})();
+
+/* 検証・スクリーンショット用の口（通常利用では使わない） */
+window.__proto = {
+  get cues(){ return cur.cues; },
+  get steps(){ return cur.steps; },
+  get totalPlay(){ return cur.totalPlay; },
+  get dataKey(){ return cur.key; },
+  setStyle: setStyle,
+  setData: function(key){ loadData(key); },
+  showUpTo: function(n){ reset(); var c=0;
+    for (var i=0;i<cur.steps.length && c<n;i++){ var s=cur.steps[i];
+      if (s.type==="cue"){ addBubble(s.cue); c++; }
+      else if (s.gapSec>3 && c<n){ addGapMark(s.gapSec); } }
+    stage.querySelectorAll(".row,.gapmark").forEach(function(e){e.classList.add("show");});
+    var last = null; cur.cues.forEach(function(cc,i){ if (i<n) last = cc; });
+    if (last){ clockEl.dataset.rt = last.end; clockEl.textContent = fmt(last.end) + " / " + fmt(cur.total);
+      fillEl.style.width = (last.end/cur.total*100) + "%"; }
+    stage.scrollTop = stage.scrollHeight;
+  },
+  showEnd: function(){ this.showUpTo(cur.cues.length); }
+};
+/* prefers-reduced-motion の時は自動再生しない（元々しない）。動きは CSS で消える。 */
+</script>
+</body>
+</html>
