@@ -79,3 +79,16 @@ balloon.html をブラウザで開き、データ切替で「音声起こし」�
 - 話者分離（この試作の代替手順は合成データ専用）
 - 長時間音声の分割と再開（この試作は約81秒のみ）
 - 認識誤りの検品の型（今回は台本と突き合わせて目視。実務では正解がない）
+
+## 英語版（2026-12-23 追加）
+
+同じパイプを英語でもう1周回した版です。ファイルは言語サフィックス `.en` で並置してあります。
+
+- 台本：script.en.json（架空の見本会議。3話者・14発話、長文1件、6秒の無音1か所。日本語版と同じ構成）
+- 音声合成：M1 の `say`（Harper=Samantha (English (US))／Novak=Reed (English (US))／Reyes=Flo (English (US))、レートは日本語版と同じ 190／180／200）。連結は build_audio_en.py（audio/meeting.en.wav、66.2秒）
+- 文字起こし：faster-whisper 1.2.1（small、VM の CPU・int8）。モデル読み込み 9.0秒、認識 22.8秒（transcribe_en.py、language="en"）
+- 話者付け：build_vtt_en.py（単語単位の時刻照合、日本語版と同じ代替手順）→ audio/meeting.en.vtt。孤児単語 0件、取りこぼし 0件
+- 変換：work/convert_en.mjs → work/meeting.en.keifu.json（話者 Harper／Novak／Reyes、発話14件、警告なし）
+- 間：台本の6秒の無音は gap_before 6.36秒として残り、変換後の辺に「+6.4s」の札が付いた
+- 精度：台本との文字一致率 0.779（accuracy_en.py、句読点・空白・大小文字を除いて比較）。長文ターン（ターン5）が 0.59 と低い主因は数字の表記変換（three hundred and twenty → 320 など）で、日本語版で漢数字が算用数字になったのと同じ現象。内容の取り違えはほぼ無い
+- 再生ページ：balloon.en.html（英語 UI、初期データは「From audio」）。英語の各ページ（index.en.html 等）の "From audio" リンクはこちらを指す。イタリア語ページのリンクは日本語版のまま（今回の対象外）
