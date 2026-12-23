@@ -54,7 +54,7 @@
 <div class="wrap">
   <h1>keifu-balloon 共有URLビルダー</h1>
   <p class="lead">文字起こしを、吹き出し再生ページ（埋め込み版）への「共有URL」に変える道具です。
-  データは URL の中だけに入ります。この道具は、あなたの入力をどこにも送信しません（試作：まだローカルだけです）。</p>
+  データは URL の中だけに入ります。この道具は、あなたの入力をどこにも送信しません（試作です）。</p>
 
   <section>
     <h2><span class="no">1</span>データ</h2>
@@ -142,7 +142,7 @@
   <section>
     <h2><span class="no">4</span>プレビュー</h2>
     <iframe id="preview" title="埋め込み版プレビュー"></iframe>
-    <p class="note">プレビューは手元の埋め込み版（同じフォルダの index.html）で再生しています。共有URLは公開先の埋め込み版を指します。</p>
+    <p class="note">プレビューは埋め込み版で再生しています。共有URLは公開先の埋め込み版を指します。</p>
   </section>
 </div>
 
@@ -372,7 +372,7 @@ function rebuild(){
   lenWarnEl.classList.toggle("show", over);
   obsidianSnipEl.textContent =
     '<iframe src="' + currentUrl + '" width="100%" height="560" style="border:0"></iframe>';
-  previewEl.src = "index.html" + suffix;
+  previewEl.src = (location.hostname.indexOf("github.io") >= 0 ? BASE : "index.html") + suffix;
 }
 
 /* ============ 操作 ============ */
