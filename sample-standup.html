@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見本 — 朝のスタンドアップ（keifu-balloon）</title>
+<script>try{var m=localStorage.getItem("keifu-mode");if(m!=="light"&&m!=="dark")m="system";document.documentElement.setAttribute("data-mode",m);}catch(e){document.documentElement.setAttribute("data-mode","system");}</script>
+<style>
+  :root{ --ink:#151516; --paper:#f7f7f8; --muted:#6b6b70; --line:#d8d8dc; --accent:#d97706; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;}
+  .wrap{max-width:680px;margin:0 auto;padding:20px 16px 32px}
+  h1{font-size:17px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 14px}
+  .stage{background:#fff;border:1px solid var(--line);border-radius:14px;
+         padding:18px 14px;min-height:340px;max-height:72vh;overflow-y:auto}
+  .tracknote{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .row{display:flex;margin:0 0 12px;opacity:0;transform:translateY(8px);
+       transition:opacity .45s ease,transform .45s ease}
+  .row.show{opacity:1;transform:none}
+  /* 舞台の管理：直近8件より前は薄くして残す（消さない） */
+  .row.aged{opacity:.32}
+  .gapmark.aged{opacity:.32}
+  .row.right{justify-content:flex-end}
+  .row.center{justify-content:center}
+  .bubble{max-width:78%;padding:9px 13px 10px;position:relative;
+          background:#fff;border:1.5px solid var(--ink);line-height:1.55;font-size:14.5px}
+  .row.right .bubble{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .bubble .who{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;font-weight:600}
+  .row.right .bubble .who{color:#c9c9ce}
+  /* [不明] はどのスタイルでも破線＋アクセント色で読める事を保つ */
+  .bubble.unknown{border:2px dashed var(--accent)!important;background:#fff!important;color:var(--ink)!important}
+  .bubble.unknown .who{color:var(--accent)!important}
+  .gapmark{display:flex;align-items:center;gap:10px;margin:14px 6px;color:var(--muted);
+           font-size:12.5px;opacity:0;transition:opacity .4s ease}
+  .gapmark.show{opacity:1}
+  .gapmark::before,.gapmark::after{content:"";flex:1;border-top:1.5px dashed var(--muted)}
+  .gapmark b{color:var(--accent);font-weight:700}
+  .bar{display:flex;gap:8px;align-items:center;margin:14px 0 6px;flex-wrap:wrap}
+  button{font:inherit;font-size:13.5px;padding:7px 16px;border-radius:999px;cursor:pointer;
+         border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)}
+  button.ghost{background:transparent;color:var(--ink)}
+  .styles{display:flex;gap:6px;align-items:center;margin:12px 0 0;flex-wrap:wrap}
+  .styles .lab{font-size:12px;color:var(--muted);margin-right:2px}
+  .styles button{background:transparent;color:var(--ink);font-size:12.5px;padding:5px 12px}
+  .styles button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+  .track{height:6px;background:var(--line);border-radius:3px;position:relative;margin-top:8px}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:3px;width:0%}
+  .track .gapseg{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--accent) 0 4px,#fff 4px 8px);
+                 border-radius:3px}
+
+  /* ============ 吹き出しスタイル（文法の部品だけ：特定作品の顔は真似ない） ============ */
+  /* speech: 標準の丸み＋しっぽ */
+  .stage[data-style="speech"] .bubble{border-radius:14px}
+  .stage[data-style="speech"] .bubble::after{content:"";position:absolute;bottom:-7px;left:22px;
+    width:12px;height:12px;background:inherit;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
+    transform:rotate(45deg) skew(12deg,12deg)}
+  .stage[data-style="speech"] .row.right .bubble::after{left:auto;right:22px}
+  .stage[data-style="speech"] .row.center .bubble::after{display:none}
+  .stage[data-style="speech"] .bubble.unknown::after{display:none}
+  /* thought: 雲形（楕円の集まり）＋点のしっぽ。横に広がり過ぎないよう幅を絞り、字は中央へ */
+  .stage[data-style="thought"] .bubble{border-radius:50%;max-width:64%;
+    padding:20px 28px 22px;text-align:center}
+  .stage[data-style="thought"] .bubble .who{text-align:center}
+  .stage[data-style="thought"] .bubble::before{content:"";position:absolute;bottom:-12px;left:30px;
+    width:9px;height:9px;border-radius:50%;background:inherit;border:1.5px solid var(--ink)}
+  .stage[data-style="thought"] .bubble::after{content:"";position:absolute;bottom:-22px;left:22px;
+    width:5px;height:5px;border-radius:50%;background:inherit;border:1.5px solid var(--ink)}
+  .stage[data-style="thought"] .row.right .bubble::before{left:auto;right:30px}
+  .stage[data-style="thought"] .row.right .bubble::after{left:auto;right:22px}
+  .stage[data-style="thought"] .row{margin-bottom:26px}
+  .stage[data-style="thought"] .bubble.unknown::before,.stage[data-style="thought"] .bubble.unknown::after{display:none}
+  /* shout: 破裂形（ギザギザ）。形は SVG の polygon（実ストローク）で字の下に敷く。
+     輪郭は本物の線なので左右どちらの地でも切れずに残る。
+     形は実寸pxから生成し、谷の深さは 12px 一定（JS 側 burstPoints）。
+     余白（縦36px・横50px）がそれを上回る＝字は常に安全域の中に収まる */
+  .stage[data-style="shout"] .bubble{border:none;background:transparent!important;
+    padding:36px 50px 38px;max-width:88%;isolation:isolate}
+  .stage[data-style="shout"] .row.right .bubble{color:var(--paper)}
+  /* whisper: 破線＋小さめ＋静かな色 */
+  .stage[data-style="whisper"] .bubble{border:1.5px dashed var(--muted);border-radius:14px;
+    color:var(--muted);font-size:13px;background:#fff}
+  .stage[data-style="whisper"] .row.right .bubble{background:#fff;color:var(--muted);border-color:var(--muted)}
+  .stage[data-style="whisper"] .row.right .bubble .who{color:var(--muted)}
+  /* narration: 四角・しっぽなし（二重線で「箱」らしく） */
+  .stage[data-style="narration"] .bubble{border-radius:0;border:1.5px solid var(--ink);
+    outline:1px solid var(--ink);outline-offset:3px}
+  .stage[data-style="narration"] .row.right .bubble{background:#fff;color:var(--ink)}
+  .stage[data-style="narration"] .row.right .bubble .who{color:var(--muted)}
+  /* electronic: 角を落とした多角形＋等幅文字。形は shout と同じく SVG（実ストローク） */
+  .stage[data-style="electronic"] .bubble{border:none;background:transparent!important;
+    font-family:ui-monospace,Menlo,monospace;
+    font-size:13.5px;letter-spacing:.02em;padding:14px 20px 15px;isolation:isolate}
+  .stage[data-style="electronic"] .row.right .bubble{color:var(--paper)}
+  /* SVG 吹き出し形（shout／electronic 共通の下地）。普段は隠し、該当スタイルでだけ出す */
+  .bubsvg{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:-1;overflow:visible}
+  .bubsvg .shape{fill:#fff;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+  .row.right .bubsvg .shape{fill:var(--ink)}
+  .stage[data-style="shout"] .bubsvg{display:block}
+  .stage[data-style="shout"] .bubsvg .shape-elec{display:none}
+  .stage[data-style="electronic"] .bubsvg{display:block}
+  .stage[data-style="electronic"] .bubsvg .shape-burst{display:none}
+  .bubble.unknown .bubsvg{display:none!important}
+
+  @media (prefers-reduced-motion: reduce){
+    .row{transition:none}
+  }
+
+  .sg-head{margin:0 0 18px}
+  .lockup{display:flex;align-items:center;gap:16px}
+  .lockup .mark{flex:none;color:#151516}
+  .lockup .mark svg{height:40px;width:auto;display:block}
+  .lockup .word{font-weight:700;font-size:15px;letter-spacing:.06em;white-space:nowrap;color:#151516}
+  .lockup .cursor{animation:kfblink 1.1s steps(1) infinite}
+  @keyframes kfblink{50%{opacity:0}}
+  .lockup .typed{color:#8a8a90;font-weight:400}
+  @media (prefers-reduced-motion: reduce){.lockup .cursor{animation:none}}
+  @media (max-width:560px){.lockup .word{white-space:normal}.lockup{align-items:flex-start}}
+
+  /* ==== 家の共通部品：言語リンク・モードボタン・入口リンク・フッター ==== */
+  .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .sg-lang{font-size:13px;margin:0;color:var(--muted)}
+  .sg-lang a{color:inherit}
+  #modeBtn{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer;
+    border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+  .navlinks{display:flex;gap:6px;align-items:center;margin:12px 0 0;flex-wrap:wrap}
+  .navlinks .lab{font-size:12px;color:var(--muted);margin-right:2px}
+  .navlinks a{font-size:12.5px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--ink);
+    color:var(--ink);text-decoration:none}
+  .navlinks a:hover{background:var(--ink);color:var(--paper)}
+  footer.st-foot{font-size:13px;line-height:22px;color:var(--muted);
+    margin-top:44px;border-top:1px solid var(--line);padding-top:10px}
+footer.st-foot .ficons{display:inline-flex;align-items:center}
+footer.st-foot .ficons a{color:inherit;opacity:.6;line-height:0;margin-right:15px}
+footer.st-foot .ficons a:last-child{margin-right:0}
+footer.st-foot .ficons a:hover{opacity:1;background:none}
+footer.st-foot .ficons svg{width:17px;height:17px;display:block}
+footer.st-foot .frow{display:flex;align-items:center;margin-top:9px}
+footer.st-foot .frow:first-child{margin-top:56px}
+footer.st-foot .frow .mark{flex:none;color:inherit;margin-right:12px}
+footer.st-foot .frow .mark svg{height:26px;width:auto;display:block}
+footer.st-foot .ckglyph{flex:none;margin-right:12px;display:inline-flex;opacity:.6}
+footer.st-foot .ckglyph svg{width:17px;height:17px;display:block}
+footer.st-foot .muted{opacity:.65}
+  footer.st-foot .muted{opacity:.75}
+  /* ==== プレイグラウンド ==== */
+  textarea{width:100%;min-height:170px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;
+    line-height:1.6;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;color:var(--ink);margin:10px 0 0}
+  .pgmsg{color:#b3261e;font-size:12.5px;min-height:1.2em;margin:6px 0 0}
+  /* ==== 明暗（家の data-mode 仕組み） ==== */
+html[data-mode="dark"]{--ink:#ececf0;--paper:#151516;--muted:#9a9aa0;--line:#3c3c42;color-scheme:dark}
+html[data-mode="dark"] .stage{background:#1e1e21}
+html[data-mode="dark"] .bubble{background:#26262b}
+html[data-mode="dark"] .stage[data-style="whisper"] .bubble{background:#26262b}
+html[data-mode="dark"] .stage[data-style="narration"] .row.right .bubble{background:#26262b;color:var(--ink)}
+html[data-mode="dark"] .stage[data-style="narration"] .row.right .bubble .who{color:var(--muted)}
+html[data-mode="dark"] .bubble.unknown{background:#26262b!important}
+html[data-mode="dark"] .bubsvg .shape{fill:#26262b}
+html[data-mode="dark"] .row.right .bubsvg .shape{fill:var(--ink)}
+html[data-mode="dark"] .lockup .mark{color:#ececf0}
+html[data-mode="dark"] .lockup .word{color:#ececf0}
+html[data-mode="dark"] .track .gapseg{background:repeating-linear-gradient(45deg,var(--accent) 0 4px,#1e1e21 4px 8px)}
+html[data-mode="dark"] textarea{background:#1e1e21;color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .pgmsg{color:#ff9d94}
+  @media (prefers-color-scheme:dark){
+html[data-mode="system"]{--ink:#ececf0;--paper:#151516;--muted:#9a9aa0;--line:#3c3c42;color-scheme:dark}
+html[data-mode="system"] .stage{background:#1e1e21}
+html[data-mode="system"] .bubble{background:#26262b}
+html[data-mode="system"] .stage[data-style="whisper"] .bubble{background:#26262b}
+html[data-mode="system"] .stage[data-style="narration"] .row.right .bubble{background:#26262b;color:var(--ink)}
+html[data-mode="system"] .stage[data-style="narration"] .row.right .bubble .who{color:var(--muted)}
+html[data-mode="system"] .bubble.unknown{background:#26262b!important}
+html[data-mode="system"] .bubsvg .shape{fill:#26262b}
+html[data-mode="system"] .row.right .bubsvg .shape{fill:var(--ink)}
+html[data-mode="system"] .lockup .mark{color:#ececf0}
+html[data-mode="system"] .lockup .word{color:#ececf0}
+html[data-mode="system"] .track .gapseg{background:repeating-linear-gradient(45deg,var(--accent) 0 4px,#1e1e21 4px 8px)}
+html[data-mode="system"] textarea{background:#1e1e21;color:var(--ink);border-color:var(--line)}
+html[data-mode="system"] .pgmsg{color:#ff9d94}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none"><span class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="291 201 99 86.5" aria-hidden="true" focusable="false"><defs><clipPath id="stcut-h"><rect x="270" y="190" width="150" height="95.02"/></clipPath></defs><g clip-path="url(#stcut-h)"><path fill-rule="nonzero" fill="currentColor" d="M 334.40625 270.980469 L 343.476562 270.980469 C 344.984375 277.402344 349.578125 282.621094 355.605469 285.019531 L 322.277344 285.019531 C 328.300781 282.621094 332.898438 277.402344 334.40625 270.980469 M 320.886719 266.375 C 320.886719 269.703125 318.191406 272.394531 314.867188 272.394531 C 311.542969 272.394531 308.847656 269.703125 308.847656 266.375 C 308.847656 263.050781 311.542969 260.355469 314.867188 260.355469 C 318.191406 260.355469 320.886719 263.050781 320.886719 266.375 M 300.660156 249.429688 C 299.726562 244.527344 300.664062 242.066406 302.910156 240.667969 C 303.792969 240.117188 304.828125 239.855469 306.035156 239.566406 C 306.105469 239.59375 306.203125 239.601562 306.339844 239.582031 L 329.96875 236.414062 C 330.410156 236.355469 330.996094 236.019531 331.273438 235.667969 L 338.53125 226.476562 C 338.808594 226.125 338.667969 225.839844 338.222656 225.839844 L 323.332031 225.839844 C 324.003906 224.882812 324.691406 223.90625 325.433594 222.917969 C 326.5625 221.402344 328.082031 220.492188 329.816406 220.488281 L 358.558594 220.488281 C 368.214844 220.523438 371.171875 226.96875 371.195312 237.328125 C 371.195312 240.214844 370.914062 243.34375 370.015625 247.554688 C 367.835938 246.746094 365.476562 246.300781 363.015625 246.300781 C 353.597656 246.300781 345.695312 252.789062 343.53125 261.542969 L 334.351562 261.542969 C 332.1875 252.789062 324.285156 246.300781 314.867188 246.300781 C 309.664062 246.300781 304.925781 248.277344 301.359375 251.523438 C 300.972656 250.4375 300.699219 249.628906 300.660156 249.429688 M 357 266.375 C 357 263.050781 359.691406 260.355469 363.015625 260.355469 C 366.339844 260.355469 369.035156 263.050781 369.035156 266.375 C 369.035156 269.703125 366.339844 272.394531 363.015625 272.394531 C 359.691406 272.394531 357 269.703125 357 266.375 M 370.433594 285.019531 C 377.84375 282.070312 383.09375 274.84375 383.09375 266.375 C 383.09375 260.851562 380.859375 255.847656 377.25 252.21875 C 378.128906 246.296875 378.488281 241.113281 378.488281 237.328125 C 378.507812 228.71875 376.554688 220.667969 370.808594 216.390625 C 371.277344 215.488281 371.898438 214.5625 372.648438 213.699219 C 373.976562 212.15625 375.6875 210.820312 377.546875 210.089844 C 378.21875 211.382812 379.460938 212.363281 381.007812 212.625 C 383.628906 213.074219 386.117188 211.316406 386.5625 208.695312 C 387.011719 206.074219 385.25 203.585938 382.628906 203.140625 C 380.011719 202.691406 377.523438 204.453125 377.074219 207.074219 C 376.996094 207.542969 376.988281 208.007812 377.042969 208.457031 C 374.808594 209.304688 372.859375 210.847656 371.355469 212.585938 C 370.566406 213.507812 369.898438 214.476562 369.371094 215.449219 C 366.863281 214.007812 363.746094 213.1875 359.894531 213.195312 L 331.851562 213.195312 C 321.890625 213.183594 318.296875 218.101562 314.457031 224.890625 C 312.269531 228.820312 307.359375 233.039062 303.855469 233.707031 C 297.574219 234.832031 293.371094 239.828125 293.359375 247.703125 C 293.359375 252.109375 294.722656 256.03125 296.125 259.175781 C 295.265625 261.410156 294.789062 263.835938 294.789062 266.375 C 294.789062 274.84375 300.035156 282.070312 307.449219 285.019531 L 244.023438 285.019531 L 244.023438 335.980469 L 416.726562 335.980469 L 416.726562 285.019531 Z M 370.433594 285.019531"/></g></svg>
+          </span>
+          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span><span class="typed" aria-hidden="true"> makes small things better.</span></span></a></div>
+  <div class="toprow"><p class="sg-lang"><b>日本語</b> · <a href="sample-standup.en.html">English</a> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
+  <h1>見本 — 朝のスタンドアップ</h1>
+  <p class="sub">毎朝15分の定例を、吹き出しで再生する見本です。昨日のこと・今日のこと・困りごと、の3つだけを順に話す小さな会議。本文も人名も架空のものです。</p>
+  <p class="sub" id="dataNote"></p>
+  <div class="styles" id="dataBar" role="group" aria-label="data"><span class="lab">データ：</span><button data-data-btn="standup" aria-pressed="true">朝のスタンドアップ</button></div>
+  <div class="styles" id="styleBar" role="group" aria-label="style"><span class="lab">スタイル：</span><button data-style-btn="speech" aria-pressed="true">発話</button><button data-style-btn="thought" aria-pressed="false">思考</button><button data-style-btn="shout" aria-pressed="false">叫び</button><button data-style-btn="whisper" aria-pressed="false">ささやき</button><button data-style-btn="narration" aria-pressed="false">ナレーション</button><button data-style-btn="electronic" aria-pressed="false">電波</button></div>
+  <div class="stage" id="stage" data-style="speech" style="margin-top:10px"></div>
+  <div class="bar">
+    <button id="playBtn">▶</button>
+    <button id="resetBtn" class="ghost">最初から</button>
+    <span class="clock" id="clock">00:00 / 00:00</span>
+  </div>
+  <div class="track" id="track"><div class="fill" id="fill"></div></div>
+  <div class="tracknote" id="tracknote"></div>
+  <div class="tracknote">表示時間の規則：1発話の表示は文字数で決めます（0.4秒 ＋ 1文字あたり0.018秒、下限0.5秒・上限3.0秒）。舞台の規則：直近8件を濃く表示し、それより前の発話と間の印は薄くして残します（消しません）。</div>
+
+  <div class="navlinks"><span class="lab">見本：</span><a href="sample-standup.html">朝のスタンドアップ</a><a href="sample-family.html">家族のビデオ通話</a><a href="playground.html">プレイグラウンド</a><a href="whisper-proto/balloon.html">音声からの再生</a></div>
+  <footer class="st-foot">
+        <div class="frow">
+          <span class="mark" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="291 201 99 86.5" aria-hidden="true" focusable="false"><defs><clipPath id="stcut-f"><rect x="270" y="190" width="150" height="95.02"/></clipPath></defs><g clip-path="url(#stcut-f)"><path pathLength="1" fill-rule="nonzero" fill="currentColor" d="M 334.40625 270.980469 L 343.476562 270.980469 C 344.984375 277.402344 349.578125 282.621094 355.605469 285.019531 L 322.277344 285.019531 C 328.300781 282.621094 332.898438 277.402344 334.40625 270.980469 M 320.886719 266.375 C 320.886719 269.703125 318.191406 272.394531 314.867188 272.394531 C 311.542969 272.394531 308.847656 269.703125 308.847656 266.375 C 308.847656 263.050781 311.542969 260.355469 314.867188 260.355469 C 318.191406 260.355469 320.886719 263.050781 320.886719 266.375 M 300.660156 249.429688 C 299.726562 244.527344 300.664062 242.066406 302.910156 240.667969 C 303.792969 240.117188 304.828125 239.855469 306.035156 239.566406 C 306.105469 239.59375 306.203125 239.601562 306.339844 239.582031 L 329.96875 236.414062 C 330.410156 236.355469 330.996094 236.019531 331.273438 235.667969 L 338.53125 226.476562 C 338.808594 226.125 338.667969 225.839844 338.222656 225.839844 L 323.332031 225.839844 C 324.003906 224.882812 324.691406 223.90625 325.433594 222.917969 C 326.5625 221.402344 328.082031 220.492188 329.816406 220.488281 L 358.558594 220.488281 C 368.214844 220.523438 371.171875 226.96875 371.195312 237.328125 C 371.195312 240.214844 370.914062 243.34375 370.015625 247.554688 C 367.835938 246.746094 365.476562 246.300781 363.015625 246.300781 C 353.597656 246.300781 345.695312 252.789062 343.53125 261.542969 L 334.351562 261.542969 C 332.1875 252.789062 324.285156 246.300781 314.867188 246.300781 C 309.664062 246.300781 304.925781 248.277344 301.359375 251.523438 C 300.972656 250.4375 300.699219 249.628906 300.660156 249.429688 M 357 266.375 C 357 263.050781 359.691406 260.355469 363.015625 260.355469 C 366.339844 260.355469 369.035156 263.050781 369.035156 266.375 C 369.035156 269.703125 366.339844 272.394531 363.015625 272.394531 C 359.691406 272.394531 357 269.703125 357 266.375 M 370.433594 285.019531 C 377.84375 282.070312 383.09375 274.84375 383.09375 266.375 C 383.09375 260.851562 380.859375 255.847656 377.25 252.21875 C 378.128906 246.296875 378.488281 241.113281 378.488281 237.328125 C 378.507812 228.71875 376.554688 220.667969 370.808594 216.390625 C 371.277344 215.488281 371.898438 214.5625 372.648438 213.699219 C 373.976562 212.15625 375.6875 210.820312 377.546875 210.089844 C 378.21875 211.382812 379.460938 212.363281 381.007812 212.625 C 383.628906 213.074219 386.117188 211.316406 386.5625 208.695312 C 387.011719 206.074219 385.25 203.585938 382.628906 203.140625 C 380.011719 202.691406 377.523438 204.453125 377.074219 207.074219 C 376.996094 207.542969 376.988281 208.007812 377.042969 208.457031 C 374.808594 209.304688 372.859375 210.847656 371.355469 212.585938 C 370.566406 213.507812 369.898438 214.476562 369.371094 215.449219 C 366.863281 214.007812 363.746094 213.1875 359.894531 213.195312 L 331.851562 213.195312 C 321.890625 213.183594 318.296875 218.101562 314.457031 224.890625 C 312.269531 228.820312 307.359375 233.039062 303.855469 233.707031 C 297.574219 234.832031 293.371094 239.828125 293.359375 247.703125 C 293.359375 252.109375 294.722656 256.03125 296.125 259.175781 C 295.265625 261.410156 294.789062 263.835938 294.789062 266.375 C 294.789062 274.84375 300.035156 282.070312 307.449219 285.019531 L 244.023438 285.019531 L 244.023438 335.980469 L 416.726562 335.980469 L 416.726562 285.019531 Z M 370.433594 285.019531"/></g></svg>
+          </span>
+          <span class="muted">© 2026 Studio Tico</span>
+        </div>
+        <div class="frow">
+          <span class="ckglyph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.7" fill="currentColor"/><circle cx="15" cy="11" r="1.7" fill="currentColor"/><circle cx="10.5" cy="15.5" r="1.7" fill="currentColor"/></svg></span><span class="muted cknote">このページは Cookie を使っていません。アクセス計測のタグも入っていません。</span>
+        </div>
+              <div class="frow">
+          <span class="ficons"><a href="mailto:info@studiotico.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3.4 6.2 12 12.4l8.6-6.2 1.1 1.7L12 15.2 2.3 7.9z"/></svg></a><a href="https://www.linkedin.com/in/taisukeyanase" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M6.6 2h10.8A4.6 4.6 0 0 1 22 6.6v10.8A4.6 4.6 0 0 1 17.4 22H6.6A4.6 4.6 0 0 1 2 17.4V6.6A4.6 4.6 0 0 1 6.6 2zM5.7 5.5h2.8v2.8H5.7zM5.7 10.1h2.8v7.4H5.7zM10.8 17.5v-7.4h2.6v1.2c.7-.9 1.7-1.3 2.9-1.3 2.4 0 3.9 1.6 3.9 4.4v3.1h-2.8v-3c0-1.4-.6-2.1-1.7-2.1-1.2 0-1.9.8-1.9 2.2v2.9z"/></svg></a><a href="https://github.com/taisukey" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="nonzero" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://zenn.dev/taisukey" target="_blank" rel="noopener" aria-label="Zenn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.264 23.771h4.984c.264 0 .498-.147.645-.352L19.614.874c.176-.293-.029-.645-.381-.645h-4.72c-.235 0-.44.117-.557.323L.03 23.361c-.088.176.029.41.234.41zM17.445 23.419l6.479-10.408c.205-.323-.029-.733-.41-.733h-4.691c-.176 0-.352.088-.44.235l-6.655 10.643c-.176.264.029.616.352.616h4.779c.234-.001.468-.118.586-.353z"/></svg></a><a href="https://ko-fi.com/taisukey" target="_blank" rel="noopener" aria-label="Ko-fi"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="nonzero" d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.87-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.09.052 6.571.182 2.624.311 4.13 1.584 4.13 4v.39c0 2.156-1.792 3.844-3.87 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.09-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.39-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.39.182c-1.818 0-3.013 1.48-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.87 1.429 2.649 1.896a1.47 1.47 0 0 0 1.507 0c.78-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg></a></span>
+        </div>
+      </footer>
+</div>
+<script>
+(function () {
+  var KEY = "keifu-mode", ORDER = ["system", "light", "dark"];
+  var btn = document.getElementById("modeBtn");
+  if (!btn) return;
+  function apply(m) {
+    document.documentElement.setAttribute("data-mode", m);
+    btn.textContent = "mode: " + m;
+  }
+  var cur = "system";
+  try { cur = localStorage.getItem(KEY) || "system"; } catch (e) {}
+  if (ORDER.indexOf(cur) < 0) cur = "system";
+  apply(cur);
+  btn.addEventListener("click", function () {
+    cur = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+    try { localStorage.setItem(KEY, cur); } catch (e) {}
+    apply(cur);
+  });
+})();
+</script>
+<script>
+"use strict";
+function parseTime(s){
+  var main = s.split(".")[0];
+  var parts = main.split(":");
+  var v = 0;
+  for (var i=0;i<parts.length;i++) v = v*60 + parseInt(parts[i],10);
+  return v;
+}
+function parseVTT(text){
+  var blocks = text.replace(/\r/g,"").split(/\n\n+/), out = [];
+  blocks.forEach(function(b){
+    var lines = b.split("\n").filter(function(x){return x.trim()!=="";});
+    var ti = -1;
+    for (var i=0;i<lines.length;i++) if (lines[i].indexOf("-->")>=0){ ti=i; break; }
+    if (ti<0) return;
+    var parts = lines[ti].split("-->");
+    var start = parseTime(parts[0].trim()), end = parseTime(parts[1].trim().split(" ")[0]);
+    var body = lines.slice(ti+1).join(" ");
+    var speaker = null;
+    var m = body.match(/<v\s+([^>]+)>([\s\S]*?)<\/v>/);
+    if (m){ speaker = m[1]; body = m[2]; }
+    out.push({start:start, end:end, speaker:speaker, text:body.trim()});
+  });
+  return out;
+}
+
+
+function buildTurns(turns){
+  var out = [], t = 0;
+  turns.forEach(function(r){
+    t += r[1];
+    var start = t; t += r[2];
+    out.push({start:start, end:t, speaker:r[0], text:r[3]});
+  });
+  return out;
+}
+var TURNS = [
+["田中",0,4,"おはようございます。朝の確認を始めます。15分で終わらせましょう。"],
+["佐々木",1,6,"おはようございます。昨日は注文画面の文言を直して、確認に出しました。"],
+["佐々木",1,5,"今日は一覧画面の並び順を直します。午前中に終わる見込みです。"],
+["鈴木",1,7,"おはようございます。昨日は問い合わせが3件あり、2件は返信済みです。残り1件は今日の午前中に返します。"],
+["高木",1,4,"おはようございます。昨日は新しいパソコンの設定をしていました。"],
+["高木",25,8,"すみません、画面の共有が遅れました。今日は設定の続きと、明日の打合せ資料を作ります。"],
+["田中",1,5,"困っていることはありますか。"],
+["鈴木",1,6,"返信文の確認をどなたかにお願いしたいです。5分ほどで済みます。"],
+["佐々木",1,3,"私が見ます。終わったら声をかけます。"],
+["田中",1,4,"ありがとうございます。では、今日もよろしくお願いします。"]
+];
+var DATASETS = {
+  standup: { label:"朝のスタンドアップ", cues: buildTurns(TURNS),
+             note:"朝のスタンドアップ：4人、10発話。画面共有を待つ25秒の間が1つあります。" }
+};
+/* ============ 再生スケジュール（圧縮） ============
+   表示時間は「文字数」で決める：0.4秒 ＋ 1文字あたり0.018秒、下限0.5秒・上限3.0秒。
+   （旧版は実時間×SPEED だったが、長い会議では実時間と文字数がずれるため、
+    読む時間に寄せた規則へ統一した。短い会議の全長は旧版とほぼ同じになる。）
+   間：3秒以下は 0.3 秒の小休止、3秒超は「間の印」を出す（10秒超は 1.5 秒、それ以外は 0.7 秒見せる。飛ばさない）。 */
+var GAP_LONG = 10, KEEP_FRESH = 8;
+function charDur(text){ return Math.min(3.0, Math.max(0.5, 0.4 + text.length * 0.018)); }
+function buildSteps(cues){
+  var steps = [];
+  cues.forEach(function(c, i){
+    if (i>0){
+      var g = c.start - cues[i-1].end;
+      if (g > 3) steps.push({type:"gap", gapSec:g, dur: g>GAP_LONG ? 1.5 : 0.7});
+      else steps.push({type:"gap", gapSec:g, dur:0.3});
+    }
+    steps.push({type:"cue", cue:c, dur:charDur(c.text)});
+  });
+  return steps;
+}
+
+var stage = document.getElementById("stage");
+var clockEl = document.getElementById("clock");
+var fillEl = document.getElementById("fill");
+var trackEl = document.getElementById("track");
+var dataNoteEl = document.getElementById("dataNote");
+var tracknoteEl = document.getElementById("tracknote");
+
+var cur = null; /* {key, cues, steps, total, speakers, totalPlay} */
+function fmt(s){ var m=Math.floor(s/60), ss=Math.floor(s%60); return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss; }
+function gapLabel(gapSec){
+  if (gapSec >= 60){
+    var m = Math.floor(gapSec/60), s = gapSec % 60;
+    return m + "分" + (s ? s + "秒" : "") + "の沈黙";
+  }
+  return gapSec + "秒の沈黙";
+}
+function loadData(key){
+  var d = DATASETS[key];
+  var speakers = [];
+  d.cues.forEach(function(c){ if (c.speaker && speakers.indexOf(c.speaker)<0) speakers.push(c.speaker); });
+  var steps = buildSteps(d.cues);
+  cur = { key:key, cues:d.cues, steps:steps, speakers:speakers,
+          total: d.cues.length ? d.cues[d.cues.length-1].end : 0,
+          totalPlay: steps.reduce(function(a,s){return a+s.dur;},0) };
+  /* 進捗バー：全ての間（3秒超）を斜線区間として実時間軸へ置く */
+  trackEl.querySelectorAll(".gapseg").forEach(function(e){ e.remove(); });
+  d.cues.forEach(function(c, i){
+    if (i===0) return;
+    var g = c.start - d.cues[i-1].end;
+    if (g > 3){
+      var seg = document.createElement("div");
+      seg.className = "gapseg";
+      seg.style.left = (d.cues[i-1].end/cur.total*100)+"%";
+      seg.style.width = (g/cur.total*100)+"%";
+      trackEl.insertBefore(seg, fillEl);
+    }
+  });
+  var gaps = [];
+  d.cues.forEach(function(c, i){ if (i>0){ var g=c.start-d.cues[i-1].end; if (g>3) gaps.push(g); } });
+  dataNoteEl.textContent = d.note;
+  tracknoteEl.textContent = "バーは実時間軸です。斜線の区間が沈黙（" +
+    (gaps.length ? gaps.map(gapLabel).join("、") : "なし") +
+    "／全 " + fmt(cur.total) + "）。再生は圧縮していますが、間は飛ばさず印で見せます。再生の全長は約 " +
+    Math.round(cur.totalPlay) + " 秒です。";
+  document.querySelectorAll("[data-data-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-data-btn")===key ? "true" : "false");
+  });
+  reset();
+}
+
+function sideOf(c){
+  if (!c.speaker) return "center";
+  var idx = cur.speakers.indexOf(c.speaker);
+  return idx % 2 === 1 ? "right" : "left";
+}
+/* shout（破裂形）／electronic（角落とし）の下地 SVG。実ストローク。
+   形は吹き出しの実寸（px）から JS で生成する：トゲの谷の深さは大きさによらず
+   12px 一定に保ち、CSS の余白（縦36px・横50px）が必ず上回る＝字は常に安全域の中。
+   （viewBox を引き伸ばす方式だと、背の高い吹き出しで谷が深くなり字に掛かるため） */
+var BUBSVG = '<svg class="bubsvg" preserveAspectRatio="none" aria-hidden="true">'
+  + '<polygon class="shape shape-burst" points=""/>'
+  + '<polygon class="shape shape-elec" points=""/>'
+  + '</svg>';
+function burstPoints(w, h){
+  var D = 12, step = 46, pts = [];
+  function edge(x0,y0,x1,y1,nx,ny){
+    var len = Math.hypot(x1-x0, y1-y0), n = Math.max(2, Math.round(len/step));
+    for (var i=0;i<n;i++){
+      var t = i/n; pts.push((x0+(x1-x0)*t).toFixed(1) + "," + (y0+(y1-y0)*t).toFixed(1));
+      var tm = (i+0.5)/n; pts.push((x0+(x1-x0)*tm+nx*D).toFixed(1) + "," + (y0+(y1-y0)*tm+ny*D).toFixed(1));
+    }
+  }
+  edge(0,0,w,0,0,1); edge(w,0,w,h,-1,0); edge(w,h,0,h,0,-1); edge(0,h,0,0,1,0);
+  return pts.join(" ");
+}
+function elecPoints(w, h){
+  var C = 16;
+  return C+",0 "+w+",0 "+w+","+(h-C)+" "+(w-C)+","+h+" 0,"+h+" 0,"+C;
+}
+function shapeBubble(b){
+  var svg = b.querySelector(".bubsvg");
+  if (!svg) return;
+  var w = b.offsetWidth, h = b.offsetHeight;
+  if (!w || !h) return;
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.querySelector(".shape-burst").setAttribute("points", burstPoints(w, h));
+  svg.querySelector(".shape-elec").setAttribute("points", elecPoints(w, h));
+}
+function shapeAll(){ stage.querySelectorAll(".bubble").forEach(shapeBubble); }
+/* 舞台の管理：直近 KEEP_FRESH 件より前を薄くする（間の印も数える） */
+function ageOld(){
+  var kids = stage.children;
+  for (var i=0;i<kids.length;i++){
+    kids[i].classList.toggle("aged", i < kids.length - KEEP_FRESH);
+  }
+}
+function addBubble(c){
+  var row = document.createElement("div");
+  row.className = "row " + sideOf(c);
+  var b = document.createElement("div");
+  b.className = "bubble" + (c.speaker ? "" : " unknown");
+  b.insertAdjacentHTML("afterbegin", BUBSVG);
+  var who = document.createElement("span");
+  who.className = "who";
+  who.textContent = c.speaker ? c.speaker : "[不明]";
+  b.appendChild(who);
+  b.appendChild(document.createTextNode(c.text));
+  row.appendChild(b);
+  stage.appendChild(row);
+  shapeBubble(b);
+  ageOld();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ row.classList.add("show"); }); });
+  return row;
+}
+function addGapMark(gapSec){
+  var el = document.createElement("div");
+  el.className = "gapmark";
+  el.innerHTML = "間に <b>" + gapLabel(gapSec) + "</b>";
+  stage.appendChild(el);
+  ageOld();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("show"); }); });
+  return el;
+}
+
+/* スタイル切替：stage の data-style を変えるだけ。全吹き出しへ即時に効く（再生中も可） */
+function setStyle(name){
+  stage.setAttribute("data-style", name);
+  document.querySelectorAll("[data-style-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-style-btn")===name ? "true" : "false");
+  });
+  shapeAll();
+  stage.scrollTop = stage.scrollHeight;
+}
+window.addEventListener("resize", shapeAll);
+document.getElementById("styleBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-style-btn]");
+  if (b) setStyle(b.getAttribute("data-style-btn"));
+});
+document.getElementById("dataBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-data-btn]");
+  if (b && b.getAttribute("data-data-btn") !== cur.key) loadData(b.getAttribute("data-data-btn"));
+});
+
+var timer = null, stepIdx = 0, playing = false;
+var playBtn = document.getElementById("playBtn");
+function setBtn(){ playBtn.textContent = playing ? "❚❚ 止める" : (stepIdx>=cur.steps.length ? "↺ もう一度" : "▶ 再生"); }
+function advance(){
+  if (stepIdx >= cur.steps.length){ playing=false; setBtn(); return; }
+  var s = cur.steps[stepIdx++];
+  if (s.type === "cue"){ addBubble(s.cue); }
+  else if (s.gapSec > 3){ addGapMark(s.gapSec); }
+  /* 時計とバーは実時間軸で進める */
+  var rt = (s.type==="cue") ? s.cue.end :
+    (stepIdx<cur.steps.length && cur.steps[stepIdx].cue ? cur.steps[stepIdx].cue.start : parseFloat(clockEl.dataset.rt||"0"));
+  clockEl.dataset.rt = rt;
+  clockEl.textContent = fmt(rt) + " / " + fmt(cur.total);
+  fillEl.style.width = (rt/cur.total*100) + "%";
+  stage.scrollTop = stage.scrollHeight;
+  timer = setTimeout(advance, s.dur*1000);
+}
+function play(){
+  if (playing){ clearTimeout(timer); playing=false; setBtn(); return; }
+  if (stepIdx >= cur.steps.length) reset();
+  playing = true; setBtn(); advance();
+}
+function reset(){
+  clearTimeout(timer); playing=false; stepIdx=0;
+  stage.innerHTML=""; fillEl.style.width="0%";
+  clockEl.dataset.rt = 0;
+  clockEl.textContent = "00:00 / " + fmt(cur.total); setBtn();
+}
+playBtn.addEventListener("click", play);
+document.getElementById("resetBtn").addEventListener("click", reset);
+
+loadData("standup");
+
+/* 検証・スクリーンショット用の口（通常利用では使わない） */
+window.__proto = {
+  get cues(){ return cur.cues; },
+  get steps(){ return cur.steps; },
+  get totalPlay(){ return cur.totalPlay; },
+  get dataKey(){ return cur.key; },
+  setStyle: setStyle,
+  setData: function(key){ loadData(key); },
+  showUpTo: function(n){ reset(); var c=0;
+    for (var i=0;i<cur.steps.length && c<n;i++){ var s=cur.steps[i];
+      if (s.type==="cue"){ addBubble(s.cue); c++; }
+      else if (s.gapSec>3 && c<n){ addGapMark(s.gapSec); } }
+    stage.querySelectorAll(".row,.gapmark").forEach(function(e){e.classList.add("show");});
+    var last = null; cur.cues.forEach(function(cc,i){ if (i<n) last = cc; });
+    if (last){ clockEl.dataset.rt = last.end; clockEl.textContent = fmt(last.end) + " / " + fmt(cur.total);
+      fillEl.style.width = (last.end/cur.total*100) + "%"; }
+    stage.scrollTop = stage.scrollHeight;
+  },
+  showCue: function(idx){ reset(); addBubble(cur.cues[idx]);
+    stage.querySelectorAll(".row").forEach(function(e){e.classList.add("show");}); },
+  showGapAt: function(k){ reset(); var seen=0;
+    for (var i=0;i<cur.steps.length;i++){ var s=cur.steps[i];
+      if (s.type==="cue"){ addBubble(s.cue); }
+      else if (s.gapSec>3){ seen++; addGapMark(s.gapSec); if (seen>=k) break; } }
+    stage.querySelectorAll(".row,.gapmark").forEach(function(e){e.classList.add("show");});
+    stage.scrollTop = stage.scrollHeight;
+  },
+  longestIdx: function(){ var bi=0; cur.cues.forEach(function(c,i){ if (c.text.length>cur.cues[bi].text.length) bi=i; }); return bi; },
+  showEnd: function(){ this.showUpTo(cur.cues.length); }
+};
+/* prefers-reduced-motion の時は自動再生しない（元々しない）。動きは CSS で消える。 */
+
+</script>
+
+</body>
+</html>
