@@ -45,6 +45,8 @@ keifu 一家の「流す」係にあたります。
 - [埋め込み版](https://taisukey.github.io/keifu-balloon/embed.html)——
   Notion / Obsidian へ埋め込むための、飾りの無い再生ページ。
   自分の変換済みデータは URL ハッシュで渡せます（`EMBED.md` 参照）
+- [URL ビルダー](https://taisukey.github.io/keifu-balloon/share.html)——
+  自分の文字起こし（VTT／SRT／keifu JSON）から、スタイル・スキン・言語を選んで共有URLを作ります
 
 - 見本は仕事・暮らし・物語の10ジャンルの小さな文庫で、1つのドロップダウンから選べます。どの会話にも「間」が残っています
 - 吹き出しのスタイルは6種類、再生の途中でも切り替えられます：

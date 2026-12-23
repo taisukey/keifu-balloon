@@ -48,6 +48,9 @@ More pages on the same player:
 - [Embed edition](https://taisukey.github.io/keifu-balloon/embed.html) —
   a chrome-free player for embedding in Notion / Obsidian; your own converted
   transcript can ride in the URL hash (see `EMBED.md`)
+- [URL builder](https://taisukey.github.io/keifu-balloon/share.html) —
+  make a share URL from your own transcript (VTT / SRT / keifu JSON),
+  with style, skin and language choices
 
 - The samples form a small library of ten genres — work, everyday life and stories — picked from one dropdown; every conversation keeps its silences
 - Six balloon styles, switchable during playback: speech, thought, shout,

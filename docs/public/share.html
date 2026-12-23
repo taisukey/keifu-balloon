@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keifu-balloon — 共有URLビルダー</title>
+<style>
+  :root{ --ink:#151516; --paper:#f7f7f8; --card:#ffffff; --onink:#f7f7f8;
+         --muted:#6b6b70; --line:#d8d8dc; --accent:#d97706; }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#f0f0f2; --paper:#17181a; --card:#232428; --onink:#17181a;
+           --muted:#9a9aa0; --line:#3a3b40; --accent:#e8a100; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 14px 40px}
+  h1{font-size:19px;margin:2px 0 4px}
+  .lead{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 14px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+          padding:14px 16px 16px;margin:0 0 14px}
+  h2{font-size:14px;margin:0 0 10px}
+  h2 .no{color:var(--accent);margin-right:6px}
+  .lab{font-size:12px;color:var(--muted);margin:12px 0 5px}
+  .lab:first-of-type{margin-top:0}
+  .btns{display:flex;gap:6px;flex-wrap:wrap}
+  button{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer;
+         border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+  button[aria-pressed="true"]{background:var(--ink);color:var(--onink)}
+  button.primary{background:var(--ink);color:var(--onink);font-size:13px;padding:7px 16px}
+  textarea{width:100%;font:12.5px/1.6 ui-monospace,Menlo,monospace;color:var(--ink);
+           background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  textarea.dragover{border-color:var(--accent);outline:2px dashed var(--accent);outline-offset:-5px}
+  .status{font-size:12.5px;line-height:1.7;margin:8px 2px 0;min-height:1.2em}
+  .status.err{color:var(--accent)}
+  .note{font-size:12px;color:var(--muted);line-height:1.7;margin:8px 2px 0}
+  .warnbox{border:1.5px solid var(--accent);border-radius:10px;padding:9px 12px;
+           font-size:12.5px;line-height:1.7;margin:10px 0 0;display:none}
+  .warnbox.show{display:block}
+  .warnbox b{color:var(--accent)}
+  .lenline{font-size:12.5px;margin:8px 2px 0;font-variant-numeric:tabular-nums}
+  .lenline.over{color:var(--accent);font-weight:700}
+  code.snip{display:block;font:12px/1.6 ui-monospace,Menlo,monospace;background:var(--paper);
+            border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+            white-space:nowrap;overflow-x:auto;margin:6px 0}
+  .copyrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  iframe{width:100%;height:560px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .filebtn{display:inline-block;font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer;
+           border:1.5px solid var(--ink);color:var(--ink)}
+  .filebtn input{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>keifu-balloon 共有URLビルダー</h1>
+  <p class="lead">文字起こしを、吹き出し再生ページ（埋め込み版）への「共有URL」に変える道具です。
+  データは URL の中だけに入ります。この道具は、あなたの入力をどこにも送信しません（試作：まだローカルだけです）。</p>
+
+  <section>
+    <h2><span class="no">1</span>データ</h2>
+    <div class="lab">出どころ</div>
+    <div class="btns" id="srcBar" role="group" aria-label="データの出どころ">
+      <button data-src="builtin" aria-pressed="true">見本データ</button>
+      <button data-src="paste" aria-pressed="false">貼り付け／ドロップ</button>
+    </div>
+
+    <div id="builtinBox">
+      <div class="lab">見本（全部架空）</div>
+      <div class="btns" id="builtinBar" role="group" aria-label="見本データ">
+        <button data-builtin="short" aria-pressed="true">短い会議</button>
+        <button data-builtin="long" aria-pressed="false">長い会議</button>
+        <button data-builtin="whisper" aria-pressed="false">音声起こし</button>
+      </div>
+      <p class="note">見本は URL にデータ本体を入れず、<code>?data=</code> の合言葉だけで指します（URLは短いまま）。</p>
+    </div>
+
+    <div id="pasteBox" hidden>
+      <div class="lab">VTT／SRT の文字起こし、または keifu JSON を貼る（ファイルをここへ落としても読めます）</div>
+      <textarea id="input" rows="9" spellcheck="false" placeholder="WEBVTT&#10;&#10;1&#10;00:00:01.000 --> 00:00:05.000&#10;&lt;v Aoki&gt;…"></textarea>
+      <div class="copyrow">
+        <label class="filebtn">ファイルを選ぶ<input type="file" id="filePick" accept=".vtt,.srt,.txt,.json"></label>
+      </div>
+      <p class="status" id="parseStatus"></p>
+      <p class="note">読み取りの規則は keifu-mcp の <code>from_transcript</code> と同じです：話者は <code>&lt;v 名前&gt;</code> タグ、無ければ「名前:」の書き出しから取り、
+      どちらも無い発話は捨てずに [不明] として残します。「間」は時刻から計算するだけで、作りません。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span>顔と枠</h2>
+    <div class="lab">吹き出しスタイル</div>
+    <div class="btns" id="styleBar" role="group" aria-label="吹き出しスタイル">
+      <button data-style="speech" aria-pressed="true">発話</button>
+      <button data-style="thought" aria-pressed="false">思考</button>
+      <button data-style="shout" aria-pressed="false">叫び</button>
+      <button data-style="whisper" aria-pressed="false">ささやき</button>
+      <button data-style="narration" aria-pressed="false">ナレーション</button>
+      <button data-style="electronic" aria-pressed="false">電波</button>
+    </div>
+    <div class="lab">スキン</div>
+    <div class="btns" id="skinBar" role="group" aria-label="スキン">
+      <button data-skin="paper" aria-pressed="true">紙と墨</button>
+      <button data-skin="night" aria-pressed="false">夜の帳面</button>
+      <button data-skin="manuscript" aria-pressed="false">原稿用紙</button>
+      <button data-skin="custom" aria-pressed="false">カスタム JSON</button>
+    </div>
+    <div id="skinBox" hidden>
+      <div class="lab">スキン JSON（SKIN.md の形式。色と形のパラメータだけ）</div>
+      <textarea id="skinInput" rows="4" spellcheck="false" placeholder='{"name":"My Skin","paper":"#fdf6e3","ink":"#073642"}'></textarea>
+      <p class="status" id="skinStatus"></p>
+    </div>
+    <div class="lab">枠の言語（発話の本文は訳しません）</div>
+    <div class="btns" id="langBar" role="group" aria-label="枠の言語">
+      <button data-lang="ja" aria-pressed="true">日本語</button>
+      <button data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">3</span>共有URL</h2>
+    <textarea id="urlOut" rows="4" readonly spellcheck="false"></textarea>
+    <p class="lenline" id="lenLine"></p>
+    <div class="warnbox" id="lenWarn"><b>長いURLです。</b>
+      8,000文字を超えるURLは、貼る先のアプリによっては途中で切れて再生できなくなります。
+      URLで渡す方法は<b>短い抜粋向き</b>で、長い会議の全部を渡すのには向きません。
+      それでもコピーはできます（切れるかどうかは貼り先次第です）。</div>
+    <div class="copyrow">
+      <button class="primary" id="copyUrl">URLをコピー</button>
+      <button id="copyNotion">Notion用にコピー</button>
+      <button id="copyObsidian">Obsidian用 iframe をコピー</button>
+    </div>
+    <div class="lab">Notion へ</div>
+    <p class="note">Notion のページで <code>/embed</code> ブロックを作り、上のURLをそのまま貼ってください（コピー内容はURLだけです）。</p>
+    <div class="lab">Obsidian へ</div>
+    <code class="snip" id="obsidianSnip"></code>
+    <p class="note">ノートにこの1行を書くと、その場で再生できます。</p>
+    <p class="note"><b>正直な留保：</b>URL の <code>#</code> より後ろ（データとスキン）は、ブラウザからサーバへ送られません。
+    ただし<b>リンクを受け取った人は、中身を全部見られます</b>。共有は「手渡し」と同じです。
+    人に見せたくない会議は、リンクにしないでください。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">4</span>プレビュー</h2>
+    <iframe id="preview" title="埋め込み版プレビュー"></iframe>
+    <p class="note">プレビューは手元の埋め込み版（同じフォルダの index.html）で再生しています。共有URLは公開先の埋め込み版を指します。</p>
+  </section>
+</div>
+
+<script>
+"use strict";
+var BASE = "https://taisukey.github.io/keifu-balloon/embed.html";
+var LEN_LIMIT = 8000;
+
+/* ============ 時刻（keifu-mcp keifu-transcript.mjs と同じ規則） ============ */
+function toSeconds(ts){
+  var parts = String(ts).trim().replace(",", ".").split(":");
+  if (parts.length < 2 || parts.length > 3) return null;
+  var nums = parts.map(Number);
+  for (var i=0;i<nums.length;i++) if (!isFinite(nums[i]) || nums[i] < 0) return null;
+  return parts.length === 3 ? nums[0]*3600 + nums[1]*60 + nums[2] : nums[0]*60 + nums[1];
+}
+var TIMING_RE = /(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}|\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}|\d{1,2}:\d{2}[.,]\d{1,3})/;
+function blocksOf(text){
+  var src = String(text).replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  return src.split(/\n{2,}/).map(function(b){ return b.split("\n"); })
+    .filter(function(lines){ return lines.some(function(l){ return l.trim() !== ""; }); });
+}
+function extractCues(text){
+  var cues = [];
+  blocksOf(text).forEach(function(lines){
+    var tIdx = -1;
+    for (var i=0;i<lines.length;i++) if (TIMING_RE.test(lines[i])){ tIdx = i; break; }
+    if (tIdx < 0 || tIdx > 1) return;
+    var m = lines[tIdx].match(TIMING_RE);
+    var start = toSeconds(m[1]), end = toSeconds(m[2]);
+    if (start === null || end === null) return;
+    cues.push({ start:start, end:end, lines:lines.slice(tIdx + 1) });
+  });
+  return cues;
+}
+var VOICE_TAG_RE = /<v\s+([^>]+?)>/;
+var PREFIX_RE = /^([^\s:：][^:：]{0,38}?):\s+(\S[\s\S]*)$/;
+function looksLikeSpeaker(name){
+  var words = name.trim().split(/\s+/);
+  if (words.length > 4) return false;
+  if (/[。．.!?！？、,"]/.test(name)) return false;
+  return true;
+}
+function cueUtterance(lines){
+  var raw = lines.map(function(l){ return l.trim(); }).filter(Boolean).join("\n");
+  var speaker = null;
+  var voice = raw.match(VOICE_TAG_RE);
+  if (voice){
+    speaker = voice[1].replace(/^\.[\w-]+\s+/, "").trim() || null;
+    raw = raw.replace(/<v(?:\s[^>]*)?>/g, "").replace(/<\/v>/g, "");
+  }
+  raw = raw.replace(/<[^>]+>/g, "").trim();
+  if (!speaker){
+    var firstLine = raw.split("\n", 1)[0];
+    var pm = firstLine.match(PREFIX_RE);
+    if (pm && looksLikeSpeaker(pm[1])){
+      speaker = pm[1].trim();
+      raw = (pm[2] + raw.slice(firstLine.length)).trim();
+    }
+  }
+  return { speaker:speaker, text: raw.replace(/\s*\n\s*/g, " ").trim() };
+}
+function round3(x){ return Math.round(x * 1000) / 1000; }
+function parseTranscript(text){
+  var raw = extractCues(text);
+  if (!raw.length) return null;
+  var cues = raw.map(function(c){
+    var u = cueUtterance(c.lines);
+    return { start:round3(c.start), end:round3(c.end), speaker:u.speaker, text:u.text };
+  });
+  cues.sort(function(a,b){ return a.start - b.start; });
+  return cues;
+}
+
+/* ============ keifu JSON の正規化（埋め込み版 index.html の受け方と同じ） ============ */
+function parseTimeV(s){
+  if (typeof s === "number") return s;
+  var str = String(s);
+  var main = str.split(".")[0];
+  var frac = str.indexOf(".") >= 0 ? parseFloat("0." + str.split(".")[1]) : 0;
+  var parts = main.split(":");
+  var v = 0;
+  for (var i=0;i<parts.length;i++) v = v*60 + parseInt(parts[i],10);
+  return v + frac;
+}
+function cuesFromCustom(obj){
+  var cues = null;
+  if (Array.isArray(obj)){
+    cues = obj.map(function(u){
+      return { start:parseTimeV(u.start), end:parseTimeV(u.end),
+               speaker:(u.speaker && u.speaker !== "[不明]" && u.speaker !== "[unknown]") ? u.speaker : null,
+               text:String(u.text == null ? "" : u.text) };
+    });
+  } else {
+    var data = obj.data || obj;
+    if (!data || !Array.isArray(data.nodes)) return null;
+    cues = data.nodes.filter(function(n){ return n.kind === "utterance"; }).map(function(n){
+      var meta = n.meta || {};
+      var sp = n.group || null;
+      if (sp === "[不明]" || sp === "[unknown]") sp = null;
+      return { start:parseTimeV(meta.start), end:parseTimeV(meta.end),
+               speaker:sp, text:String(meta.quote == null ? "" : meta.quote) };
+    });
+  }
+  if (!cues || !cues.length) return null;
+  for (var i=0;i<cues.length;i++){
+    if (!isFinite(cues[i].start) || !isFinite(cues[i].end) || cues[i].end < cues[i].start) return null;
+  }
+  cues.sort(function(a,b){ return a.start - b.start; });
+  return cues.map(function(c){
+    return { start:round3(c.start), end:round3(c.end), speaker:c.speaker, text:c.text };
+  });
+}
+
+/* ============ base64url ============ */
+function b64urlEncode(str){
+  var bytes = new TextEncoder().encode(str);
+  var bin = "";
+  for (var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+
+/* ============ 状態と読み取り ============ */
+var state = { src:"builtin", builtin:"short", style:"speech",
+              skin:"paper", skinObj:null, lang:"ja" };
+var customCues = null; /* 貼り付けから読めた発話（無ければ null） */
+
+var inputEl = document.getElementById("input");
+var parseStatusEl = document.getElementById("parseStatus");
+var skinInputEl = document.getElementById("skinInput");
+var skinStatusEl = document.getElementById("skinStatus");
+
+function cueStats(cues){
+  var speakers = [], unknown = 0, maxGap = 0;
+  cues.forEach(function(c, i){
+    if (c.speaker){ if (speakers.indexOf(c.speaker) < 0) speakers.push(c.speaker); }
+    else unknown++;
+    if (i > 0) maxGap = Math.max(maxGap, Math.max(0, c.start - cues[i-1].end));
+  });
+  return { n:cues.length, speakers:speakers, unknown:unknown, maxGap:maxGap };
+}
+function fmtGap(sec){
+  if (sec >= 60){ var m = Math.floor(sec/60), s = Math.round(sec % 60);
+    return m + "分" + (s ? s + "秒" : ""); }
+  return (Math.round(sec * 10) / 10) + "秒";
+}
+function readPaste(){
+  var text = inputEl.value;
+  customCues = null;
+  if (!text.trim()){
+    parseStatusEl.textContent = "";
+    parseStatusEl.classList.remove("err");
+    return;
+  }
+  var cues = null, kind = "";
+  var trimmed = text.trim();
+  if (trimmed.charAt(0) === "{" || trimmed.charAt(0) === "["){
+    try { cues = cuesFromCustom(JSON.parse(trimmed)); kind = "keifu JSON"; }
+    catch (e) { cues = null; }
+    if (!cues){
+      parseStatusEl.textContent = "JSON として読み取れませんでした（from_transcript の答え、または発話の配列の形で貼ってください）。";
+      parseStatusEl.classList.add("err");
+      return;
+    }
+  } else {
+    cues = parseTranscript(text);
+    kind = "文字起こし";
+    if (!cues){
+      parseStatusEl.textContent = "時刻の行（-->）が見つからず、文字起こしとして読み取れませんでした。";
+      parseStatusEl.classList.add("err");
+      return;
+    }
+  }
+  customCues = cues;
+  var st = cueStats(cues);
+  var msg = "読み取り（" + kind + "）：" + st.n + "発話／話者 " + st.speakers.length + "人";
+  if (st.unknown) msg += "（[不明] " + st.unknown + "件）";
+  if (st.n > 1) msg += "／最長の間 " + fmtGap(st.maxGap);
+  if (!st.speakers.length) msg += "。話者の手がかりが1件も無いため、全て [不明] になります";
+  parseStatusEl.textContent = msg;
+  parseStatusEl.classList.remove("err");
+}
+function readSkin(){
+  state.skinObj = null;
+  if (state.skin !== "custom"){ skinStatusEl.textContent = ""; return; }
+  var text = skinInputEl.value.trim();
+  if (!text){ skinStatusEl.textContent = ""; return; }
+  try {
+    var obj = JSON.parse(text);
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("not an object");
+    state.skinObj = obj;
+    skinStatusEl.textContent = "スキン JSON を読みました（受け側で検証され、文法の印は変えられません）。";
+    skinStatusEl.classList.remove("err");
+  } catch (e) {
+    skinStatusEl.textContent = "スキン JSON として読み取れませんでした。";
+    skinStatusEl.classList.add("err");
+  }
+}
+
+/* ============ URL の組み立て ============ */
+function buildSuffix(){
+  var q = [], hash = [];
+  if (state.src === "builtin") q.push("data=" + state.builtin);
+  if (state.style !== "speech") q.push("style=" + encodeURIComponent(state.style));
+  if (state.skin !== "paper" && state.skin !== "custom") q.push("skin=" + state.skin);
+  if (state.lang === "en") q.push("lang=en");
+  if (state.src === "paste" && customCues)
+    hash.push("data=" + b64urlEncode(JSON.stringify(customCues)));
+  if (state.skin === "custom" && state.skinObj)
+    hash.push("skin=" + b64urlEncode(JSON.stringify(state.skinObj)));
+  return (q.length ? "?" + q.join("&") : "") + (hash.length ? "#" + hash.join("&") : "");
+}
+var urlOutEl = document.getElementById("urlOut");
+var lenLineEl = document.getElementById("lenLine");
+var lenWarnEl = document.getElementById("lenWarn");
+var obsidianSnipEl = document.getElementById("obsidianSnip");
+var previewEl = document.getElementById("preview");
+var currentUrl = "";
+function rebuild(){
+  readSkin();
+  var suffix = buildSuffix();
+  currentUrl = BASE + suffix;
+  urlOutEl.value = currentUrl;
+  lenLineEl.textContent = "共有URLの長さ：" + currentUrl.length + " 文字";
+  var over = currentUrl.length > LEN_LIMIT;
+  lenLineEl.classList.toggle("over", over);
+  lenWarnEl.classList.toggle("show", over);
+  obsidianSnipEl.textContent =
+    '<iframe src="' + currentUrl + '" width="100%" height="560" style="border:0"></iframe>';
+  previewEl.src = "index.html" + suffix;
+}
+
+/* ============ 操作 ============ */
+function pressGroup(barId, attr, val){
+  document.querySelectorAll("#" + barId + " button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute(attr) === val ? "true" : "false");
+  });
+}
+document.getElementById("srcBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-src]"); if (!b) return;
+  state.src = b.getAttribute("data-src");
+  pressGroup("srcBar", "data-src", state.src);
+  document.getElementById("builtinBox").hidden = state.src !== "builtin";
+  document.getElementById("pasteBox").hidden = state.src !== "paste";
+  rebuild();
+});
+document.getElementById("builtinBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-builtin]"); if (!b) return;
+  state.builtin = b.getAttribute("data-builtin");
+  pressGroup("builtinBar", "data-builtin", state.builtin);
+  rebuild();
+});
+document.getElementById("styleBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-style]"); if (!b) return;
+  state.style = b.getAttribute("data-style");
+  pressGroup("styleBar", "data-style", state.style);
+  rebuild();
+});
+document.getElementById("skinBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-skin]"); if (!b) return;
+  state.skin = b.getAttribute("data-skin");
+  pressGroup("skinBar", "data-skin", state.skin);
+  document.getElementById("skinBox").hidden = state.skin !== "custom";
+  rebuild();
+});
+document.getElementById("langBar").addEventListener("click", function(e){
+  var b = e.target.closest("[data-lang]"); if (!b) return;
+  state.lang = b.getAttribute("data-lang");
+  pressGroup("langBar", "data-lang", state.lang);
+  rebuild();
+});
+var debounce = null;
+function schedule(){ clearTimeout(debounce); debounce = setTimeout(function(){ readPaste(); rebuild(); }, 250); }
+inputEl.addEventListener("input", schedule);
+skinInputEl.addEventListener("input", schedule);
+["dragenter","dragover"].forEach(function(ev){
+  inputEl.addEventListener(ev, function(e){ e.preventDefault(); inputEl.classList.add("dragover"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  inputEl.addEventListener(ev, function(e){ e.preventDefault(); inputEl.classList.remove("dragover"); });
+});
+inputEl.addEventListener("drop", function(e){
+  var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!f) return;
+  e.preventDefault();
+  f.text().then(function(t){ inputEl.value = t; readPaste(); rebuild(); });
+});
+function usePaste(){
+  state.src = "paste";
+  pressGroup("srcBar", "data-src", "paste");
+  document.getElementById("builtinBox").hidden = true;
+  document.getElementById("pasteBox").hidden = false;
+}
+document.getElementById("filePick").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  f.text().then(function(t){
+    usePaste();
+    inputEl.value = t; readPaste(); rebuild();
+  });
+});
+
+/* ============ コピー ============ */
+function copyText(text, btn){
+  function done(){
+    var old = btn.textContent;
+    btn.textContent = "コピーしました";
+    setTimeout(function(){ btn.textContent = old; }, 1400);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* 手で選んでもらう */ }
+    ta.remove(); done();
+  }
+}
+document.getElementById("copyUrl").addEventListener("click", function(){ copyText(currentUrl, this); });
+document.getElementById("copyNotion").addEventListener("click", function(){ copyText(currentUrl, this); });
+document.getElementById("copyObsidian").addEventListener("click", function(){ copyText(obsidianSnipEl.textContent, this); });
+
+rebuild();
+
+/* 検証用の口（通常利用では使わない） */
+window.__builder = {
+  get url(){ return currentUrl; },
+  get cues(){ return customCues; },
+  setInput: function(t){ usePaste(); inputEl.value = t; readPaste(); rebuild(); },
+  setSkinJson: function(t){
+    state.skin = "custom";
+    pressGroup("skinBar", "data-skin", "custom");
+    document.getElementById("skinBox").hidden = false;
+    skinInputEl.value = t; rebuild();
+  },
+  rebuild: rebuild
+};
+</script>
+</body>
+</html>
