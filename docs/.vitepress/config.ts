@@ -17,12 +17,12 @@ const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // an ".en" sibling, English otherwise. Three pages are Japanese-only
 // with no pair and no ".en" sibling, so they are named here explicitly:
 // the whisper-proto record, EMBED and SKIN.
-// Italian is scanned like the other languages so its page keeps a
-// sidebar, but it is deliberately offered in NO sidebar and NO language
-// switcher (taisukey's decision, 2026-12-24: the Italian entrance stays
-// live at its URL, hidden from navigation for now). PairLink therefore
-// only ever lists English / 日本語, and the sidebar item lists below
-// contain no Italian entry.
+// Italian stays hidden until it is complete (family decision,
+// 2026-12-24): index.it.md is excluded from the build (srcExclude
+// below) and from this scan, so no Italian page is served and the
+// language map holds no Italian entry. The source file stays in the
+// repo; removing the exclusion brings the page back. PairLink
+// therefore only ever lists English / 日本語.
 const EXCLUDED_DIRS = new Set(['public', '.vitepress', 'node_modules'])
 const LANG_OVERRIDE: Record<string, 'ja'> = {
   'whisper-proto/index': 'ja',
@@ -35,7 +35,7 @@ function scanMarkdown(dir: string, out: string[] = []): string[] {
     if (EXCLUDED_DIRS.has(name)) continue
     const full = join(dir, name)
     if (statSync(full).isDirectory()) scanMarkdown(full, out)
-    else if (name.endsWith('.md'))
+    else if (name.endsWith('.md') && name !== 'index.it.md')
       out.push(relative(srcDir, full).split('\\').join('/'))
   }
   return out
@@ -156,7 +156,7 @@ export default defineConfig({
     'A prototype expression layer that plays a meeting transcript back as speech balloons — the keifu family\u2019s playback seat.',
   // Markdown under public/ is verbatim cargo (it preserves the .md
   // URLs), never a page source.
-  srcExclude: ['public/**/*.md'],
+  srcExclude: ['public/**/*.md', 'index.it.md'],
   head: [
     ['link', { rel: 'icon', href: '/keifu-balloon/assets/icon.svg', type: 'image/svg+xml' }],
     // Cloudflare Web Analytics — the same beacon (same token) trialled
