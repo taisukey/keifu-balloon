@@ -85,7 +85,7 @@ keifu 一家の「流す」係にあたります。
 - [ohgi](https://github.com/taisukey/ohgi) — 扇形の階層図
 - [holon](https://github.com/taisukey/holon) — 階層の入れ子ズーム
 - [chatmap](https://github.com/taisukey/chatmap) — チャットのスレッドを地図にするスキル
-- 文法そのもの：[keifu 文法 1](https://taisukey.github.io/keifu/grammar.ja.md) — 言葉での仕様。JSON Schema と適合の案内もここから辿れます。
+- 文法そのもの：[keifu 文法 1](https://taisukey.github.io/keifu/grammar.ja.html) — 言葉での仕様。JSON Schema と適合の案内もここから辿れます。
 
 文法は1つ、読み手は複数。これは会議を流す読み手です。
 
