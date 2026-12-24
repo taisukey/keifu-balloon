@@ -176,10 +176,35 @@ export default defineConfig({
     search: { provider: 'local' },
     // Custom field: the language pair map built above, read by PairLink.
     langMap,
+    // The nav is one global list, so the two items that exist in both
+    // languages (the playback demo and the Playground) are custom
+    // component items: NavLangLink picks the label and target of the
+    // current page's language, reactively. 'Playback demo' is simply
+    // the Japanese demo label translated. Embed has no English pair
+    // (EMBED.md is a Japanese-only document), so it stays a plain
+    // item, as do the language-neutral Home and studiotico.com links.
+    // No Italian item exists here, as in the sidebar and the switcher.
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
-      { text: '再生デモ', link: '/' },
-      { text: 'Playground', link: 'https://taisukey.github.io/keifu-balloon/playground.html', target: '_self' },
+      {
+        component: 'NavLangLink',
+        props: {
+          jaText: '再生デモ',
+          enText: 'Playback demo',
+          jaLink: '/',
+          enLink: '/index.en.html'
+        }
+      },
+      {
+        component: 'NavLangLink',
+        props: {
+          jaText: 'Playground',
+          enText: 'Playground',
+          jaLink: 'https://taisukey.github.io/keifu-balloon/playground.html',
+          enLink: 'https://taisukey.github.io/keifu-balloon/playground.en.html',
+          target: '_self'
+        }
+      },
       { text: 'Embed', link: '/EMBED.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
