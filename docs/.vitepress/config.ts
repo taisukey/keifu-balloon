@@ -1,10 +1,153 @@
 import { defineConfig } from 'vitepress'
+import { readdirSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-// keifu-balloon Pages, built with VitePress (migration branch).
+// keifu-balloon Pages, built with VitePress.
 // Language scheme: filename pairs, no locale routing —
 // index.md -> index.html (JA), index.en.md -> index.en.html (EN),
 // index.it.md -> index.it.html (IT),
 // so every URL stays exactly as it was before the migration.
+
+const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+// --- language pair map ---------------------------------------------------
+// A page's language is derived from the actual set of source files,
+// never from the filename alone: the bare stem is Japanese when it has
+// an ".en" sibling, English otherwise. Three pages are Japanese-only
+// with no pair and no ".en" sibling, so they are named here explicitly:
+// the whisper-proto record, EMBED and SKIN.
+// Italian is scanned like the other languages so its page keeps a
+// sidebar, but it is deliberately offered in NO sidebar and NO language
+// switcher (taisukey's decision, 2026-12-24: the Italian entrance stays
+// live at its URL, hidden from navigation for now). PairLink therefore
+// only ever lists English / 日本語, and the sidebar item lists below
+// contain no Italian entry.
+const EXCLUDED_DIRS = new Set(['public', '.vitepress', 'node_modules'])
+const LANG_OVERRIDE: Record<string, 'ja'> = {
+  'whisper-proto/index': 'ja',
+  EMBED: 'ja',
+  SKIN: 'ja'
+}
+
+function scanMarkdown(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    if (EXCLUDED_DIRS.has(name)) continue
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) scanMarkdown(full, out)
+    else if (name.endsWith('.md'))
+      out.push(relative(srcDir, full).split('\\').join('/'))
+  }
+  return out
+}
+
+type LangMap = Record<string, { en?: string; ja?: string; it?: string }>
+const langMap: LangMap = {}
+const bareFiles: string[] = []
+for (const rel of scanMarkdown(srcDir)) {
+  const suffixed = rel.match(/^(.*)\.(ja|en|it)\.md$/)
+  if (suffixed) {
+    ;(langMap[suffixed[1]] ??= {})[suffixed[2] as 'en' | 'ja' | 'it'] = rel
+  } else {
+    bareFiles.push(rel)
+  }
+}
+for (const rel of bareFiles) {
+  const stem = rel.replace(/\.md$/, '')
+  const entry = (langMap[stem] ??= {})
+  // A bare file next to a ".en" sibling is the Japanese page; a bare
+  // file next to a ".ja" sibling only is the English page (README);
+  // a bare file with no pair is English unless overridden above.
+  if (entry.en && !entry.ja) entry.ja = rel
+  else if (!entry.en && !entry.ja) {
+    entry[LANG_OVERRIDE[stem] ?? 'en'] = rel
+  } else if (!entry.en) {
+    entry.en = rel
+  }
+}
+
+// --- per-language sidebars -----------------------------------------------
+// The same sections and items as the old single sidebar, split by
+// language: a page lists only pages of its own language. Playground is
+// an outside static page in both languages, so it keeps its pair of
+// external entries on both sides, exactly as before. EMBED is a
+// Japanese document, so it sits on the Japanese side only; Security and
+// the English README sit on the English side only.
+// VitePress resolves the multi-sidebar object by '/'-segment count and,
+// among keys of equal length, in config order (first prefix match wins),
+// so keys are emitted longest-first within each segment group: suffixed
+// keys ('/index.en', '/sample-standup.en') precede the bare stem keys
+// they would also prefix-match.
+const sidebarJa = [
+  {
+    text: 'keifu-balloon',
+    items: [
+      { text: '吹き出し再生（日本語）', link: '/' },
+      { text: '見本：朝のスタンドアップ', link: '/sample-standup' },
+      { text: '見本：家族のビデオ通話', link: '/sample-family' },
+      { text: 'Playground', link: 'https://taisukey.github.io/keifu-balloon/playground.html', target: '_self' }
+    ]
+  },
+  {
+    text: '音声から',
+    items: [
+      { text: '音声からの再生', link: '/whisper-proto/balloon' },
+      { text: 'whisper-proto の記録', link: '/whisper-proto/' }
+    ]
+  },
+  {
+    text: 'Docs',
+    items: [
+      { text: 'Embed — 埋め込み版の案内', link: '/EMBED.html' },
+      { text: '日本語 README', link: '/README.ja.html' }
+    ]
+  }
+]
+const sidebarEn = [
+  {
+    text: 'keifu-balloon',
+    items: [
+      { text: 'Balloon playback (English)', link: '/index.en.html' },
+      { text: 'Sample: morning standup', link: '/sample-standup.en.html' },
+      { text: 'Sample: family video call', link: '/sample-family.en.html' },
+      { text: 'Playground (English)', link: 'https://taisukey.github.io/keifu-balloon/playground.en.html', target: '_self' }
+    ]
+  },
+  {
+    text: 'From audio',
+    items: [
+      { text: 'Playback from audio (English)', link: '/whisper-proto/balloon.en.html' }
+    ]
+  },
+  {
+    text: 'Docs',
+    items: [
+      { text: 'Security', link: '/SECURITY.html' },
+      { text: 'README (English)', link: '/README.html' }
+    ]
+  }
+]
+
+const sidebarByKey: Record<string, typeof sidebarEn> = {}
+{
+  const entries: [string, typeof sidebarEn][] = []
+  for (const langs of Object.values(langMap)) {
+    if (langs.en) entries.push(['/' + langs.en.replace(/\.md$/, ''), sidebarEn])
+    if (langs.ja) entries.push(['/' + langs.ja.replace(/\.md$/, ''), sidebarJa])
+    // The Italian entrance keeps the site's default (Japanese) sidebar;
+    // the sidebar itself contains no Italian item.
+    if (langs.it) entries.push(['/' + langs.it.replace(/\.md$/, ''), sidebarJa])
+  }
+  // The entrance's route is '/', which no stem key prefix-matches; the
+  // bare '/' key is its catch-all and sorts last (fewest segments).
+  entries.push(['/', sidebarJa])
+  entries.sort((a, b) => {
+    const seg = b[0].split('/').length - a[0].split('/').length
+    return seg !== 0 ? seg : b[0].length - a[0].length
+  })
+  for (const [key, sidebar] of entries) sidebarByKey[key] = sidebar
+}
+
 export default defineConfig({
   base: '/keifu-balloon/',
   lang: 'ja',
@@ -31,6 +174,8 @@ export default defineConfig({
   themeConfig: {
     logo: '/assets/icon.svg',
     search: { provider: 'local' },
+    // Custom field: the language pair map built above, read by PairLink.
+    langMap,
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: '再生デモ', link: '/' },
@@ -38,37 +183,6 @@ export default defineConfig({
       { text: 'Embed', link: '/EMBED.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
-    sidebar: [
-      {
-        text: 'keifu-balloon',
-        items: [
-          { text: '吹き出し再生（日本語）', link: '/' },
-          { text: 'Balloon playback (English)', link: '/index.en.html' },
-          { text: '見本：朝のスタンドアップ', link: '/sample-standup' },
-          { text: 'Sample: morning standup', link: '/sample-standup.en.html' },
-          { text: '見本：家族のビデオ通話', link: '/sample-family' },
-          { text: 'Sample: family video call', link: '/sample-family.en.html' },
-          { text: 'Playground', link: 'https://taisukey.github.io/keifu-balloon/playground.html', target: '_self' },
-          { text: 'Playground (English)', link: 'https://taisukey.github.io/keifu-balloon/playground.en.html', target: '_self' }
-        ]
-      },
-      {
-        text: '音声から',
-        items: [
-          { text: '音声からの再生', link: '/whisper-proto/balloon' },
-          { text: 'Playback from audio (English)', link: '/whisper-proto/balloon.en.html' },
-          { text: 'whisper-proto の記録', link: '/whisper-proto/' }
-        ]
-      },
-      {
-        text: 'Docs',
-        items: [
-          { text: 'Embed — 埋め込み版の案内', link: '/EMBED.html' },
-          { text: 'Security', link: '/SECURITY.html' },
-          { text: '日本語 README', link: '/README.ja.html' },
-          { text: 'README (English)', link: '/README.html' }
-        ]
-      }
-    ]
+    sidebar: sidebarByKey
   }
 })
