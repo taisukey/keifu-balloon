@@ -44,7 +44,6 @@ export default defineConfig({
         items: [
           { text: '吹き出し再生（日本語）', link: '/' },
           { text: 'Balloon playback (English)', link: '/index.en.html' },
-          { text: 'Riproduzione a fumetti (Italiano)', link: '/index.it.html' },
           { text: '見本：朝のスタンドアップ', link: '/sample-standup' },
           { text: 'Sample: morning standup', link: '/sample-standup.en.html' },
           { text: '見本：家族のビデオ通話', link: '/sample-family' },
