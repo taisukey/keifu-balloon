@@ -171,6 +171,24 @@ export default defineConfig({
       }
     ]
   ],
+  // Per-page <html lang>: the document element is rendered from the
+  // site-wide lang ('ja' above, kept as the default), and VitePress
+  // 1.6 offers no per-page override through page data, so the finished
+  // HTML is corrected here, centrally, from the same langMap the
+  // sidebar and switcher are built from. Pages the map does not know
+  // (the 404 page) keep the site default. No Italian link is added
+  // anywhere by this: it only restates the language of pages that
+  // already exist.
+  transformHtml(code, _id, ctx) {
+    for (const langs of Object.values(langMap)) {
+      for (const lang of ['en', 'ja', 'it'] as const) {
+        if (langs[lang] === ctx.page) {
+          return code.replace('<html lang="ja"', `<html lang="${lang}"`)
+        }
+      }
+    }
+    return code
+  },
   themeConfig: {
     logo: '/assets/icon.svg',
     search: { provider: 'local' },
