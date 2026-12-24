@@ -34,7 +34,7 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: '再生デモ', link: '/' },
-      { text: 'Playground', link: '/playground.html' },
+      { text: 'Playground', link: 'https://taisukey.github.io/keifu-balloon/playground.html', target: '_self' },
       { text: 'Embed', link: '/EMBED.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
@@ -49,8 +49,8 @@ export default defineConfig({
           { text: 'Sample: morning standup', link: '/sample-standup.en.html' },
           { text: '見本：家族のビデオ通話', link: '/sample-family' },
           { text: 'Sample: family video call', link: '/sample-family.en.html' },
-          { text: 'Playground', link: '/playground.html' },
-          { text: 'Playground (English)', link: '/playground.en.html' }
+          { text: 'Playground', link: 'https://taisukey.github.io/keifu-balloon/playground.html', target: '_self' },
+          { text: 'Playground (English)', link: 'https://taisukey.github.io/keifu-balloon/playground.en.html', target: '_self' }
         ]
       },
       {
@@ -66,7 +66,8 @@ export default defineConfig({
         items: [
           { text: 'Embed — 埋め込み版の案内', link: '/EMBED.html' },
           { text: 'Security', link: '/SECURITY.html' },
-          { text: '日本語 README', link: '/README.ja.html' }
+          { text: '日本語 README', link: '/README.ja.html' },
+          { text: 'README (English)', link: '/README.html' }
         ]
       }
     ]

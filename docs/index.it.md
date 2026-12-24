@@ -67,7 +67,7 @@ lang: it
   <div class="tracknote" id="tracknote"></div>
   <div class="tracknote">Regola di visualizzazione: ogni intervento resta per un tempo deciso dalla sua lunghezza (0,4 s + 0,018 s per carattere, minimo 0,5 s, massimo 3,0 s). Regola del palco: gli ultimi 8 elementi restano a piena intensità; gli interventi e i segni di pausa più vecchi sbiadiscono ma restano.</div>
 
-  <div class="navlinks"><span class="lab">Esempi:</span><a href="sample-standup.en.html">Punto del mattino</a><a href="sample-family.en.html">Videochiamata in famiglia</a><a href="playground.en.html">Playground</a><a href="whisper-proto/balloon.html">Dall'audio</a></div>
+  <div class="navlinks vp-raw"><span class="lab">Esempi:</span><a href="sample-standup.en.html">Punto del mattino</a><a href="sample-family.en.html">Videochiamata in famiglia</a><a href="playground.en.html">Playground</a><a href="whisper-proto/balloon.html">Dall'audio</a></div>
   
 </div>
 </div>

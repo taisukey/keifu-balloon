@@ -58,7 +58,7 @@ lang: en
   <div class="tracknote" id="tracknote"></div>
   <div class="tracknote">Display rule: each utterance stays for a time set by its length (0.4s + 0.018s per character, minimum 0.5s, maximum 3.0s). Stage rule: the latest 8 entries stay at full strength; older utterances and pause markers fade but remain.</div>
 
-  <div class="navlinks"><span class="lab">Samples:</span><a href="sample-standup.en.html">Morning standup</a><a href="sample-family.en.html">Family video call</a><a href="playground.en.html">Playground</a><a href="whisper-proto/balloon.en.html">From audio</a></div>
+  <div class="navlinks vp-raw"><span class="lab">Samples:</span><a href="sample-standup.en.html">Morning standup</a><a href="sample-family.en.html">Family video call</a><a href="playground.en.html">Playground</a><a href="whisper-proto/balloon.en.html">From audio</a></div>
   
 </div>
 </div>

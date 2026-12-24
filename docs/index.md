@@ -49,7 +49,7 @@ lang: ja
   時間は圧縮再生ですが、長い「間」は飛ばさず印として見せます。
   吹き出しのスタイルは再生中でも切り替えられます（スタイルは吹き出し文法の汎用部品だけで作っています）。</p>
   <p class="sub" id="dataNote"></p>
-  <div class="navlinks"><span class="lab">見本：</span><a href="sample-standup.html">朝のスタンドアップ</a><a href="sample-family.html">家族のビデオ通話</a><a href="playground.html">プレイグラウンド</a><a href="whisper-proto/balloon.html">音声からの再生</a></div>
+  <div class="navlinks vp-raw"><span class="lab">見本：</span><a href="sample-standup.html">朝のスタンドアップ</a><a href="sample-family.html">家族のビデオ通話</a><a href="playground.html">プレイグラウンド</a><a href="whisper-proto/balloon.html">音声からの再生</a></div>
 
   <div class="styles" id="dataBar" role="group" aria-label="データ切替">
     <span class="lab">データ：</span>

@@ -3,13 +3,13 @@
 <p align="center"><img src="./public/assets/icon.png" alt="keifu-balloon icon" width="88"></p>
 
 <p align="center">
-  <a href="https://github.com/taisukey/keifu-balloon/blob/main/LICENSE"><img src="https://img.shields.io/github/license/taisukey/keifu-balloon" alt="License: MIT"></a>
-  <a href="https://github.com/taisukey/keifu-balloon/actions/workflows/codeql.yml"><img src="https://github.com/taisukey/keifu-balloon/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://deepwiki.com/taisukey/keifu-balloon"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
+  <a href="https://github.com/taisukey/keifu-balloon/blob/main/LICENSE"><img src="https://img.shields.io/github/license/taisukey/keifu-balloon" alt="License: MIT" style="display:inline-block;height:20px;width:auto;vertical-align:middle"></a>
+  <a href="https://github.com/taisukey/keifu-balloon/actions/workflows/codeql.yml"><img src="https://github.com/taisukey/keifu-balloon/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" style="display:inline-block;height:20px;width:auto;vertical-align:middle"></a>
+  <a href="https://deepwiki.com/taisukey/keifu-balloon"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20" style="display:inline-block;height:20px;width:auto;vertical-align:middle"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>日本語</b>
+  <a href="README.html">English</a> · <b>日本語</b>
 </p>
 
 会議の文字起こしを、吹き出しで流して見せる表現層の試作です。

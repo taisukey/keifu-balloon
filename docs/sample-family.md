@@ -58,7 +58,7 @@ lang: ja
   <div class="tracknote" id="tracknote"></div>
   <div class="tracknote">表示時間の規則：1発話の表示は文字数で決めます（0.4秒 ＋ 1文字あたり0.018秒、下限0.5秒・上限3.0秒）。舞台の規則：直近8件を濃く表示し、それより前の発話と間の印は薄くして残します（消しません）。</div>
 
-  <div class="navlinks"><span class="lab">見本：</span><a href="sample-standup.html">朝のスタンドアップ</a><a href="sample-family.html">家族のビデオ通話</a><a href="playground.html">プレイグラウンド</a><a href="whisper-proto/balloon.html">音声からの再生</a></div>
+  <div class="navlinks vp-raw"><span class="lab">見本：</span><a href="sample-standup.html">朝のスタンドアップ</a><a href="sample-family.html">家族のビデオ通話</a><a href="playground.html">プレイグラウンド</a><a href="whisper-proto/balloon.html">音声からの再生</a></div>
   
 </div>
 </div>
