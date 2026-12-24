@@ -39,8 +39,6 @@ lang: en
 
 <div class="pg pg-index-en">
 <div class="wrap">
-<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" target="_blank" rel="noreferrer" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none">
-          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></a></div>
   <div class="toprow"><p class="sg-lang"><a href="index.html">日本語</a> · <b>English</b> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
   <h1>Balloon playback — a prototype (keifu-balloon)</h1>
   <p class="sub">An expression-layer prototype that reads a meeting transcript in the same shape as keifu-mcp's from_transcript, and plays the utterances back as speech balloons, one by one. All samples are fictional conversations, spanning genres from work, everyday life and stories.</p>

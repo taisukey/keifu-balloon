@@ -39,8 +39,6 @@ lang: ja
 
 <div class="pg pg-index">
 <div class="wrap">
-<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" target="_blank" rel="noreferrer" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none">
-          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></a></div>
   <div class="toprow"><p class="sg-lang"><b>日本語</b> · <a href="index.en.html">English</a> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
   <h1>吹き出し再生 — Phase 5 試作（keifu-balloon）</h1>
   <p class="sub">会議の文字起こしを keifu-mcp の from_transcript と同じ形に読み、

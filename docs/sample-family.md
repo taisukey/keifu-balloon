@@ -39,8 +39,6 @@ lang: ja
 
 <div class="pg pg-sample-family">
 <div class="wrap">
-<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" target="_blank" rel="noreferrer" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none">
-          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></a></div>
   <div class="toprow"><p class="sg-lang"><b>日本語</b> · <a href="sample-family.en.html">English</a> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
   <h1>見本 — 家族のビデオ通話</h1>
   <p class="sub">週末に会う約束を決める、3人のビデオ通話の見本です。お湯が沸いて席を外す1分も、そのまま「間」として見せます。本文も人名も架空のものです。</p>

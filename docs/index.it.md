@@ -39,8 +39,6 @@ lang: it
 
 <div class="pg pg-index-it">
 <div class="wrap">
-<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none">
-          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></a></div>
   <div class="toprow"><p class="sg-lang"><a href="index.html">日本語</a> · <a href="index.en.html">English</a> · <b>Italiano</b> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
   <h1>Riproduzione a fumetti — un prototipo (keifu-balloon)</h1>
   <p class="sub">Un prototipo di strato espressivo che legge la trascrizione di una riunione nella stessa forma di from_transcript di keifu-mcp, e riproduce gli interventi come fumetti, uno a uno. Entrambi i gruppi di dati sono riunioni di esempio inventate.</p>

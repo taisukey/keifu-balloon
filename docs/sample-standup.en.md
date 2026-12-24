@@ -39,8 +39,6 @@ lang: en
 
 <div class="pg pg-sample-standup-en">
 <div class="wrap">
-<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" target="_blank" rel="noreferrer" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none">
-          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></a></div>
   <div class="toprow"><p class="sg-lang"><a href="sample-standup.html">日本語</a> · <b>English</b> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
   <h1>Sample — the morning standup</h1>
   <p class="sub">A fifteen-minute daily meeting played back as speech balloons: yesterday, today, and anything in the way — three things, in order. The meeting and its people are fictional.</p>

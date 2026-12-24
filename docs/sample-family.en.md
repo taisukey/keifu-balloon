@@ -39,8 +39,6 @@ lang: en
 
 <div class="pg pg-sample-family-en">
 <div class="wrap">
-<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" target="_blank" rel="noreferrer" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none">
-          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></a></div>
   <div class="toprow"><p class="sg-lang"><a href="sample-family.html">日本語</a> · <b>English</b> · <a href="./">keifu-balloon</a></p><button type="button" id="modeBtn">mode: system</button></div>
   <h1>Sample — a family video call</h1>
   <p class="sub">Three people on a video call, settling a weekend visit. Even the minute someone steps away to catch the kettle stays on stage as a pause. The call and its people are fictional.</p>

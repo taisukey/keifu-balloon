@@ -32,8 +32,6 @@ lang: ja
 
 <div class="pg pg-whisper-balloon">
 <div class="wrap">
-<div class="sg-head"><a class="lockup" href="https://taisukey.github.io/" target="_blank" rel="noreferrer" aria-label="Studio Tico — Home" style="color:inherit;text-decoration:none">
-          <span class="word">STUDIO&nbsp;TICO <span class="cursor" aria-hidden="true">█</span></span></a></div>
   <h1>吹き出し再生 — Phase 5 試作（keifu-balloon）</h1>
   <p class="sub">会議の文字起こしを keifu-mcp の from_transcript と同じ形に読み、
   発話を吹き出しとして順に再生する表現層の試作です。「短い会議」「長い会議」は架空の見本データ、「音声起こし」は合成音声→Whisper→from_transcript を実際に通した結果です。
