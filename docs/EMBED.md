@@ -23,7 +23,7 @@
 
 ## URL を作る（共有URLビルダー）
 
-`#data=` の base64url を手で作る必要はありません。`share.html`（URL ビルダー： https://taisukey.github.io/keifu-balloon/share.html）をブラウザで開くと、作る側が揃います。
+`#data=` の base64url を手で作る必要はありません。`share.html`（URL ビルダー： <https://taisukey.github.io/keifu-balloon/share.html>）をブラウザで開くと、作る側が揃います。
 
 - VTT／SRT の文字起こし、または keifu JSON を貼る（ファイルのドロップでも読めます）。読み取りの規則は keifu-mcp の `from_transcript` と同じで、話者の無い発話は [不明] として残ります
 - スタイル／スキン／枠の言語を選ぶと、公開先の埋め込み版を指す共有URLと、手元の埋め込み版でのプレビューがその場で出ます
