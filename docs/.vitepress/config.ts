@@ -32,6 +32,7 @@ export default defineConfig({
     logo: '/assets/icon.svg',
     search: { provider: 'local' },
     nav: [
+      { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: '再生デモ', link: '/' },
       { text: 'Playground', link: '/playground.html' },
       { text: 'Embed', link: '/EMBED.html' },
