@@ -238,15 +238,15 @@ var STRINGS = {
 };
 function T(){ return STRINGS[LANG]; }
 
-/* ============ 短い会議：見本 VTT（keifu-mcp examples/sample-meeting.vtt と同じ架空データ） ============ */
+/* ============ 短い会議：見本 VTT（架空の IoT 設置確認。3人・6発話・5分の間1つ・発言者不明1行） ============ */
 var VTT = [
 "WEBVTT","",
-"1","00:00:01.000 --> 00:00:05.000","<v Aoki>Let us start with the delivery schedule for the spring parts order.</v>","",
-"2","00:00:06.000 --> 00:00:11.000","<v Bennet>The pistons arrive on the twelfth, the crankshafts a week later.</v>","",
-"3","00:00:12.000 --> 00:00:18.000","<v Carla>Then the assembly bench is free from the fifteenth onward.</v>","",
-"4","00:00:19.000 --> 00:00:24.000","<v Aoki>Good. Let us check the warehouse count before we commit.</v>","",
-"5","00:05:24.000 --> 00:05:30.000","Sorry, the call dropped on my side for a while.","",
-"6","00:05:31.000 --> 00:05:37.000","<v Bennet>No problem. The count came back while you were away: all present.</v>",""
+"1","00:00:01.000 --> 00:00:06.000","<v 佐藤>おはようございます。今日は新しい温度センサーの設置確認をします。</v>","",
+"2","00:00:07.000 --> 00:00:13.000","<v 高橋>よろしくお願いします。ゲートウェイは三階の配電盤の横に置きました。</v>","",
+"3","00:00:14.000 --> 00:00:16.000","<v 伊藤>はい。</v>","",
+"4","00:00:17.000 --> 00:00:24.000","<v 佐藤>電池の持ちはどうですか。前の型だと半年で切れて、交換が大変でした。</v>","",
+"5","00:05:24.000 --> 00:05:31.000","すみません、回線が切れていました。三階の読み取りが一時間ほど抜けています。","",
+"6","00:05:32.000 --> 00:05:37.000","<v 高橋>大丈夫です。その間の分はセンサー側に残っていて、後からまとめて届きました。</v>",""
 ].join("\n");
 
 function parseTime(s){
