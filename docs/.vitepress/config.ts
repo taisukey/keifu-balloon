@@ -96,6 +96,7 @@ const sidebarJa = [
     items: [
       { text: '埋め込み版の案内', link: '/EMBED.html' },
       { text: 'スキン仕様', link: '/SKIN.html' },
+      { text: 'セキュリティ', link: '/SECURITY.ja.html' },
       { text: '日本語 README', link: '/README.ja.html' }
     ]
   }
