@@ -85,7 +85,7 @@ const sidebarJa = [
       { text: '吹き出し再生（日本語）', link: '/' },
       { text: '見本：朝のスタンドアップ', link: '/sample-standup' },
       { text: '見本：家族のビデオ通話', link: '/sample-family' },
-      { text: 'Playground', link: 'https://taisukey.github.io/keifu-balloon/playground.html', target: '_self' }
+      { text: 'プレイグラウンド', link: 'https://taisukey.github.io/keifu-balloon/playground.html', target: '_self' }
     ]
   },
   {
@@ -96,9 +96,9 @@ const sidebarJa = [
     ]
   },
   {
-    text: 'Docs',
+    text: 'ドキュメント',
     items: [
-      { text: 'Embed — 埋め込み版の案内', link: '/EMBED.html' },
+      { text: '埋め込み版の案内', link: '/EMBED.html' },
       { text: '日本語 README', link: '/README.ja.html' }
     ]
   }
