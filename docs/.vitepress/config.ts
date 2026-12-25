@@ -14,9 +14,9 @@ const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // --- language pair map ---------------------------------------------------
 // A page's language is derived from the actual set of source files,
 // never from the filename alone: the bare stem is Japanese when it has
-// an ".en" sibling, English otherwise. Three pages are Japanese-only
-// with no pair and no ".en" sibling, so they are named here explicitly:
-// the whisper-proto record, EMBED and SKIN.
+// an ".en" sibling, English otherwise. (The whisper-proto record, EMBED
+// and SKIN were Japanese-only until 2026-12-25; their English pairs now
+// exist, so no page needs the override below.)
 // Italian stays hidden until it is complete (family decision,
 // 2026-12-24): index.it.md is excluded from the build (srcExclude
 // below) and from this scan, so no Italian page is served and the
@@ -24,11 +24,7 @@ const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // repo; removing the exclusion brings the page back. PairLink
 // therefore only ever lists English / 日本語.
 const EXCLUDED_DIRS = new Set(['public', '.vitepress', 'node_modules'])
-const LANG_OVERRIDE: Record<string, 'ja'> = {
-  'whisper-proto/index': 'ja',
-  EMBED: 'ja',
-  SKIN: 'ja'
-}
+const LANG_OVERRIDE: Record<string, 'ja'> = {}
 
 function scanMarkdown(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -70,9 +66,9 @@ for (const rel of bareFiles) {
 // The same sections and items as the old single sidebar, split by
 // language: a page lists only pages of its own language. Playground is
 // an outside static page in both languages, so it keeps its pair of
-// external entries on both sides, exactly as before. EMBED is a
-// Japanese document, so it sits on the Japanese side only; Security and
-// the English README sit on the English side only.
+// external entries on both sides, exactly as before. Security is one
+// bilingual document (English first, Japanese after), so it sits on the
+// English side; the READMEs are a pair, one on each side.
 // VitePress resolves the multi-sidebar object by '/'-segment count and,
 // among keys of equal length, in config order (first prefix match wins),
 // so keys are emitted longest-first within each segment group: suffixed
@@ -99,6 +95,7 @@ const sidebarJa = [
     text: 'ドキュメント',
     items: [
       { text: '埋め込み版の案内', link: '/EMBED.html' },
+      { text: 'スキン仕様', link: '/SKIN.html' },
       { text: '日本語 README', link: '/README.ja.html' }
     ]
   }
@@ -116,12 +113,15 @@ const sidebarEn = [
   {
     text: 'From audio',
     items: [
-      { text: 'Playback from audio (English)', link: '/whisper-proto/balloon.en.html' }
+      { text: 'Playback from audio (English)', link: '/whisper-proto/balloon.en.html' },
+      { text: 'The whisper-proto record', link: '/whisper-proto/index.en.html' }
     ]
   },
   {
     text: 'Docs',
     items: [
+      { text: 'Embed — the embed player', link: '/EMBED.en.html' },
+      { text: 'Skin specification', link: '/SKIN.en.html' },
       { text: 'Security', link: '/SECURITY.html' },
       { text: 'README (English)', link: '/README.html' }
     ]
@@ -198,9 +198,9 @@ export default defineConfig({
     // languages (the playback demo and the Playground) are custom
     // component items: NavLangLink picks the label and target of the
     // current page's language, reactively. 'Playback demo' is simply
-    // the Japanese demo label translated. Embed has no English pair
-    // (EMBED.md is a Japanese-only document), so it stays a plain
-    // item, as do the language-neutral Home and studiotico.com links.
+    // the Japanese demo label translated. Embed gained an English pair
+    // on 2026-12-25, so it is a component item too; the language-neutral
+    // Home and studiotico.com links stay plain.
     // No Italian item exists here, as in the sidebar and the switcher.
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
@@ -223,7 +223,15 @@ export default defineConfig({
           target: '_self'
         }
       },
-      { text: 'Embed', link: '/EMBED.html' },
+      {
+        component: 'NavLangLink',
+        props: {
+          jaText: '埋め込み',
+          enText: 'Embed',
+          jaLink: '/EMBED.html',
+          enLink: '/EMBED.en.html'
+        }
+      },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
     sidebar: sidebarByKey
