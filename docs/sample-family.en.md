@@ -39,7 +39,6 @@ html.dark .pg-sample-family-en{background:var(--paper);color:var(--ink)}
 
 <div class="pg pg-sample-family-en">
 <div class="wrap">
-  <div class="toprow"><p class="sg-lang"><a href="sample-family.html">日本語</a> · <b>English</b> · <a href="./">keifu-balloon</a></p></div>
   <h1>Sample — a family video call</h1>
   <p class="sub">Three people on a video call, settling a weekend visit. Even the minute someone steps away to catch the kettle stays on stage as a pause. The call and its people are fictional.</p>
   <p class="sub" id="dataNote"></p>

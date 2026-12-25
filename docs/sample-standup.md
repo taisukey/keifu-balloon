@@ -39,7 +39,6 @@ html.dark .pg-sample-standup{background:var(--paper);color:var(--ink)}
 
 <div class="pg pg-sample-standup">
 <div class="wrap">
-  <div class="toprow"><p class="sg-lang"><b>日本語</b> · <a href="sample-standup.en.html">English</a> · <a href="./">keifu-balloon</a></p></div>
   <h1>見本 — 朝のスタンドアップ</h1>
   <p class="sub">毎朝15分の定例を、吹き出しで再生する見本です。昨日のこと・今日のこと・困りごと、の3つだけを順に話す小さな会議。本文も人名も架空のものです。</p>
   <p class="sub" id="dataNote"></p>

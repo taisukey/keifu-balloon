@@ -39,7 +39,6 @@ html.dark .pg-index{background:var(--paper);color:var(--ink)}
 
 <div class="pg pg-index">
 <div class="wrap">
-  <div class="toprow"><p class="sg-lang"><b>日本語</b> · <a href="index.en.html">English</a> · <a href="./">keifu-balloon</a></p></div>
   <h1>吹き出し再生 — Phase 5 試作（keifu-balloon）</h1>
   <p class="sub">会議の文字起こしを keifu-mcp の from_transcript と同じ形に読み、
   発話を吹き出しとして順に再生する表現層の試作です。見本はすべて架空の会話です。仕事・暮らし・物語のジャンルから選べます。

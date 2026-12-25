@@ -39,7 +39,6 @@ html.dark .pg-index-en{background:var(--paper);color:var(--ink)}
 
 <div class="pg pg-index-en">
 <div class="wrap">
-  <div class="toprow"><p class="sg-lang"><a href="index.html">日本語</a> · <b>English</b> · <a href="./">keifu-balloon</a></p></div>
   <h1>Balloon playback — a prototype (keifu-balloon)</h1>
   <p class="sub">An expression-layer prototype that reads a meeting transcript in the same shape as keifu-mcp's from_transcript, and plays the utterances back as speech balloons, one by one. All samples are fictional conversations, spanning genres from work, everyday life and stories.</p>
   <p class="sub">Playback is compressed, but long pauses are never skipped — they appear as markers. Balloon styles can be switched mid-playback; they are built only from generic balloon parts.</p>

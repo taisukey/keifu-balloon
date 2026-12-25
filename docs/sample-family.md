@@ -39,7 +39,6 @@ html.dark .pg-sample-family{background:var(--paper);color:var(--ink)}
 
 <div class="pg pg-sample-family">
 <div class="wrap">
-  <div class="toprow"><p class="sg-lang"><b>日本語</b> · <a href="sample-family.en.html">English</a> · <a href="./">keifu-balloon</a></p></div>
   <h1>見本 — 家族のビデオ通話</h1>
   <p class="sub">週末に会う約束を決める、3人のビデオ通話の見本です。お湯が沸いて席を外す1分も、そのまま「間」として見せます。本文も人名も架空のものです。</p>
   <p class="sub" id="dataNote"></p>

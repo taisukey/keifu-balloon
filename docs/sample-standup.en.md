@@ -39,7 +39,6 @@ html.dark .pg-sample-standup-en{background:var(--paper);color:var(--ink)}
 
 <div class="pg pg-sample-standup-en">
 <div class="wrap">
-  <div class="toprow"><p class="sg-lang"><a href="sample-standup.html">日本語</a> · <b>English</b> · <a href="./">keifu-balloon</a></p></div>
   <h1>Sample — the morning standup</h1>
   <p class="sub">A fifteen-minute daily meeting played back as speech balloons: yesterday, today, and anything in the way — three things, in order. The meeting and its people are fictional.</p>
   <p class="sub" id="dataNote"></p>

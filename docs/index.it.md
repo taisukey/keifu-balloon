@@ -39,7 +39,6 @@ html.dark .pg-index-it{background:var(--paper);color:var(--ink)}
 
 <div class="pg pg-index-it">
 <div class="wrap">
-  <div class="toprow"><p class="sg-lang"><a href="index.html">日本語</a> · <a href="index.en.html">English</a> · <b>Italiano</b> · <a href="./">keifu-balloon</a></p></div>
   <h1>Riproduzione a fumetti — un prototipo (keifu-balloon)</h1>
   <p class="sub">Un prototipo di strato espressivo che legge la trascrizione di una riunione nella stessa forma di from_transcript di keifu-mcp, e riproduce gli interventi come fumetti, uno a uno. Entrambi i gruppi di dati sono riunioni di esempio inventate.</p>
   <p class="sub">La riproduzione è compressa, ma le pause lunghe non vengono mai saltate: appaiono come segni. Gli stili dei fumetti si possono cambiare durante la riproduzione; sono composti solo di parti generiche dei fumetti.</p>
