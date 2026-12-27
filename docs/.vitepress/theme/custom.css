@@ -42,3 +42,39 @@
    them the external-link class (it decides by URL), so hide the arrow
    glyph within the sidebar only. */
 .VPSidebar .VPSidebarItem .link.vp-external-link-icon::after{ display:none; }
+
+/* NavLangLink's face: the default theme's VPNavBarMenuLink /
+   VPNavScreenMenuLink styles are scoped to the theme's own components
+   and do not reach the custom nav item, so the same values are kept
+   here, in the theme's global CSS, instead of in the component. */
+.VPNavBarMenuLink {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  line-height: var(--vp-nav-height);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+  transition: color 0.25s;
+}
+.VPNavBarMenuLink.active {
+  color: var(--vp-c-brand-1);
+}
+.VPNavBarMenuLink:hover {
+  color: var(--vp-c-brand-1);
+}
+.VPNavScreenMenuLink {
+  display: block;
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding: 12px 0 11px;
+  line-height: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+.VPNavScreenMenuLink:hover {
+  color: var(--vp-c-brand-1);
+}
