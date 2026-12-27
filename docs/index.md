@@ -1,6 +1,7 @@
 ---
 title: "Phase 5 試作 — 吹き出し再生（文字起こし → アニメ吹き出し）"
 lang: ja
+prev: false
 ---
 
 <style>

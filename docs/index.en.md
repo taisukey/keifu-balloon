@@ -1,6 +1,7 @@
 ---
 title: "Balloon playback — transcript to animated balloons (keifu-balloon)"
 lang: en
+prev: false
 ---
 
 <style>

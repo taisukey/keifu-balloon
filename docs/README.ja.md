@@ -1,3 +1,7 @@
+---
+next: false
+---
+
 # keifu-balloon
 
 <p align="center"><img src="./public/assets/icon.png" alt="keifu-balloon icon" width="88"></p>
