@@ -1,6 +1,7 @@
 ---
 title: "Phase 5 prototype — Balloon playback (transcript → animated balloons)"
 lang: en
+prev: false
 ---
 
 <style>

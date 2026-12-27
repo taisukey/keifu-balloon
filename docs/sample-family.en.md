@@ -1,6 +1,7 @@
 ---
 title: "Sample — a family video call (keifu-balloon)"
 lang: en
+next: false
 ---
 
 <style>

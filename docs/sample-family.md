@@ -1,6 +1,7 @@
 ---
 title: "見本 — 家族のビデオ通話（keifu-balloon）"
 lang: ja
+next: false
 ---
 
 <style>
