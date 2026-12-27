@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/configure-pages@v5
+      - run: node tests/css-guard.mjs
       - run: npm install
         working-directory: docs
       - run: npm run build
