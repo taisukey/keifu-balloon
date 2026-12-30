@@ -101,3 +101,5 @@ One grammar, several readers. This one plays the meeting back.
 ## License
 
 MIT
+
+Maintained by [Studio Tico](https://studiotico.com/).

@@ -94,3 +94,5 @@ keifu 一家の「流す」係にあたります。
 ## ライセンス
 
 MIT
+
+保守は [Studio Tico](https://studiotico.com/) が行っています。
